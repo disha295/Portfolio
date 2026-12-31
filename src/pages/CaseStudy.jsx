@@ -9,7 +9,7 @@ const CaseStudy = () => {
   if (!p) return <NotFound />;
   return (
     <article className="px-5 py-14 sm:px-8 lg:px-12">
-      <p className="font-semibold text-amber-text">{p.role}</p>
+      <p className="font-semibold text-accentText">{p.role}</p>
       <h1 className="mt-3 font-slab text-5xl font-extrabold sm:text-6xl">{p.title}</h1>
       <p className="mt-6 max-w-2xl text-lg leading-relaxed text-stone">{p.summary}</p>
       <a href={p.link} target="_blank" rel="noreferrer" className="btn-primary mt-8">{p.linkLabel}</a>

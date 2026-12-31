@@ -16,4 +16,4 @@ export const getRoom = (portrait) => ({
   bounds: portrait ? { x: 4.6, y: 8, back: -4.6, front: 5 } : { x: 7.6, y: 6.8, back: -4.6, front: 6.5 },
 });
 
-export const kindColor = { ai: "#FBBD27", design: "#5CC8CC", dog: "#F6F5F2" };
+export const kindColor = { ai: "rgb(var(--accent))", design: "rgb(var(--design))", dog: "rgb(var(--onNight))" };

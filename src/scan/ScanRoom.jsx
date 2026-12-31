@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { Link } from "react-router-dom";
 import { buildRoom } from "./buildRoom";
+import { palettes } from "../data/palettes";
 import { roomObjects, getRoom, kindColor } from "../data/room";
 
 const vertexShader = /* glsl */ `
-  attribute vec3 aColor;
+  attribute vec2 aTone;
   attribute float aId, aRand, aSize;
+  uniform vec3 uColors[5], uNight;
   uniform float uScan, uTime, uFocus, uScale;
   varying vec3 vColor;
   varying float vAlpha;
@@ -19,7 +21,9 @@ const vertexShader = /* glsl */ `
     float flash = step(0.0, passed) * exp(-passed * 2.2);
     float twinkle = 0.85 + 0.15 * sin(uTime * 1.6 + aRand * 40.0);
     float focus = uFocus < 0.0 ? 1.0 : (abs(aId - uFocus) < 0.5 ? 1.45 : 0.4);
-    vColor = mix(aColor * focus * twinkle, vec3(1.0, 0.86, 0.5), flash * 0.75);
+    // Dim points fade toward the background, so this works on dark and light rooms
+    float strength = clamp(aTone.y * focus * twinkle * 0.8, 0.0, 1.0);
+    vColor = mix(mix(uNight, uColors[int(aTone.x + 0.5)], strength), uColors[0], flash * 0.75);
     vAlpha = smoothstep(0.0, 0.12, passed);
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_PointSize = max(1.3, aSize * uScale * (1.0 + flash * 0.9) / -mv.z);
@@ -43,17 +47,19 @@ const byOrder = [...roomObjects].sort((a, b) => a.order - b.order);
 const lockTime = Object.fromEntries(byOrder.map((o, i) => [o.id, 1.9 + i * 0.45 + (o.key === "dog" ? 0.7 : 0)]));
 const FINISHED = Math.max(...Object.values(lockTime)) + 0.5;
 
-const ScanRoom = ({ still, portrait, paused, runId, skipIntro, onFail, onDone }) => {
+const ScanRoom = ({ palette, still, portrait, paused, runId, skipIntro, onFail, onDone }) => {
   const host = useRef(null);
   const boxes = useRef({});
   const api = useRef(null);
-  const live = useRef({ paused, onDone, onFail });
+  const live = useRef({ palette, paused, onDone, onFail });
   const [found, setFound] = useState(() => new Set());
 
   useEffect(() => {
-    live.current = { paused, onDone, onFail };
+    const repaint = live.current.palette !== palette;
+    live.current = { palette, paused, onDone, onFail };
+    if (repaint) api.current?.paint(palette);
     api.current?.wake();
-  }, [paused, onDone, onFail]);
+  }, [palette, paused, onDone, onFail]);
 
   useEffect(() => {
     const el = host.current;
@@ -70,7 +76,6 @@ const ScanRoom = ({ still, portrait, paused, runId, skipIntro, onFail, onDone })
     const SCAN_FROM = -ROOM.x - 0.6;
     const SCAN_TO = ROOM.x + 2;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 2 : 1.75));
-    renderer.setClearColor("#121211");
     renderer.domElement.setAttribute("aria-hidden", "true");
     renderer.domElement.className = "absolute inset-0 h-full w-full";
     el.prepend(renderer.domElement);
@@ -79,6 +84,8 @@ const ScanRoom = ({ still, portrait, paused, runId, skipIntro, onFail, onDone })
     const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 60);
     const { geometry, occluders } = buildRoom(small ? 55000 : 130000, room);
     const uniforms = {
+      uColors: { value: Array.from({ length: 5 }, () => new THREE.Color()) },
+      uNight: { value: new THREE.Color() },
       uScan: { value: SCAN_FROM },
       uTime: { value: 0 },
       uFocus: { value: -1 },
@@ -86,7 +93,7 @@ const ScanRoom = ({ still, portrait, paused, runId, skipIntro, onFail, onDone })
     };
     const material = new THREE.ShaderMaterial({
       uniforms, vertexShader, fragmentShader,
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      transparent: true, depthWrite: false,
     });
     const points = new THREE.Points(geometry, material);
     points.frustumCulled = false;
@@ -99,9 +106,9 @@ const ScanRoom = ({ still, portrait, paused, runId, skipIntro, onFail, onDone })
 
     // The scan line: a tall sheet of light crossing the room
     const sheetGeo = new THREE.PlaneGeometry(ROOM.front - ROOM.back, ROOM.y).rotateY(Math.PI / 2);
-    const sheetMat = new THREE.MeshBasicMaterial({ color: "#F2903F", transparent: true, opacity: 0.13, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+    const sheetMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false });
     const edgeGeo = new THREE.EdgesGeometry(sheetGeo);
-    const edgeMat = new THREE.LineBasicMaterial({ color: "#FBBD27" });
+    const edgeMat = new THREE.LineBasicMaterial();
     const sheet = new THREE.Group();
     sheet.add(new THREE.Mesh(sheetGeo, sheetMat), new THREE.LineSegments(edgeGeo, edgeMat));
     sheet.position.set(SCAN_FROM, ROOM.y / 2, (ROOM.front + ROOM.back) / 2);
@@ -224,15 +231,28 @@ const ScanRoom = ({ still, portrait, paused, runId, skipIntro, onFail, onDone })
     if (!still) window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("visibilitychange", onHidden);
 
+    // The shader writes screen colors directly, so undo the linear conversion
+    const raw = (hex, target) => target.set(hex).convertLinearToSRGB();
+    const paint = (key) => {
+      const c = palettes[key];
+      [c.accent, c.accent2, c.design, c.onNight, c.frame].forEach((hex, i) => raw(hex, uniforms.uColors.value[i]));
+      raw(c.night, uniforms.uNight.value);
+      renderer.setClearColor(c.night);
+      sheetMat.color.set(c.accent);
+      edgeMat.color.set(c.accent);
+      if (!frame) draw();
+    };
+
     api.current = {
       wake,
+      paint,
       focus: (id) => {
         uniforms.uFocus.value = id;
         if (!frame) draw();
       },
     };
     resize();
-    draw();
+    paint(live.current.palette);
     wake();
 
     return () => {

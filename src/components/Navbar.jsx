@@ -3,7 +3,7 @@ import { Link, NavLink } from "react-router-dom";
 const links = [["/work", "Work"], ["/match", "Match"], ["/about", "About"]];
 
 const Navbar = ({ dark }) => (
-  <header className={dark ? "absolute inset-x-0 top-0 z-30 text-paper" : "border-b border-line text-ink"}>
+  <header className={dark ? "absolute inset-x-0 top-0 z-30 text-onNight" : "border-b border-line text-ink"}>
     <nav aria-label="Main" className="flex h-16 items-center justify-between px-5 sm:px-8 lg:px-12">
       <Link to="/" className="flex min-h-[44px] items-center font-slab text-lg font-extrabold">Disha</Link>
       <div className="flex items-center gap-1 text-sm font-semibold sm:gap-3">

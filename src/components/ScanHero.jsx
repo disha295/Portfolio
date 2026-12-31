@@ -35,7 +35,7 @@ const PlainLinks = () => (
   </ul>
 );
 
-const ScanHero = () => {
+const ScanHero = ({ palette }) => {
   const [still] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [portrait, setPortrait] = useState(() => window.matchMedia(TALL).matches);
   const [skipIntro, setSkipIntro] = useState(wasSeen);
@@ -68,13 +68,13 @@ const ScanHero = () => {
   };
 
   return (
-    <section className="relative h-[100svh] min-h-[640px] overflow-hidden bg-night text-paper">
+    <section className="relative h-[100svh] min-h-[640px] overflow-hidden bg-night text-onNight">
       {failed ? (
         <PlainLinks />
       ) : (
         <Guard fallback={<PlainLinks />}>
           <Suspense fallback={null}>
-            <ScanRoom still={still} portrait={portrait} paused={paused} runId={runId} skipIntro={skipIntro} onDone={onDone} onFail={onFail} />
+            <ScanRoom palette={palette} still={still} portrait={portrait} paused={paused} runId={runId} skipIntro={skipIntro} onDone={onDone} onFail={onFail} />
           </Suspense>
         </Guard>
       )}
@@ -84,7 +84,7 @@ const ScanHero = () => {
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-5 pb-20 sm:px-8 lg:inset-y-0 lg:right-auto lg:flex lg:w-[46%] lg:flex-col lg:justify-center lg:pb-0 lg:pl-12">
         <p className="text-base font-semibold sm:text-lg">
-          Disha Shetiya <span className="font-normal text-paper/75">AI engineer who designs</span>
+          Disha Shetiya <span className="font-normal text-onNight/80">AI engineer who designs</span>
         </p>
         <h1 className="mt-3 font-slab text-[2.5rem] font-extrabold leading-[1.05] sm:text-6xl xl:text-7xl">
           I build AI that <span className="text-gradient">reads, sees and ships.</span>
@@ -98,11 +98,11 @@ const ScanHero = () => {
       {!failed && !still && (
         <div className="absolute bottom-5 right-5 z-20 flex gap-2 font-mono text-xs sm:right-8">
           {done && (
-            <button type="button" onClick={rescan} className="min-h-[40px] rounded-full bg-night/70 px-4 text-paper/80 hover:text-paper">
+            <button type="button" onClick={rescan} className="min-h-[40px] rounded-full bg-night/70 px-4 text-onNight/80 hover:text-onNight">
               Scan again
             </button>
           )}
-          <button type="button" onClick={() => setPaused((p) => !p)} className="min-h-[40px] rounded-full bg-night/70 px-4 text-paper/80 hover:text-paper">
+          <button type="button" onClick={() => setPaused((p) => !p)} className="min-h-[40px] rounded-full bg-night/70 px-4 text-onNight/80 hover:text-onNight">
             {paused ? "Resume motion" : "Pause motion"}
           </button>
         </div>

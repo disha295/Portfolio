@@ -14,20 +14,20 @@
     text-wrap: balance;
   }
   :focus-visible {
-    outline: 2px solid #f2903f;
+    outline: 2px solid rgb(var(--accentText));
     outline-offset: 4px;
   }
 }
 
 @layer components {
   .text-gradient {
-    @apply bg-gradient-to-r from-amber to-amber-deep bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-accent to-accent2 bg-clip-text text-transparent;
   }
   .btn-primary {
-    @apply inline-flex min-h-[48px] items-center justify-center rounded-full bg-gradient-to-r from-amber to-amber-deep px-6 text-[15px] font-semibold text-ink transition hover:brightness-110;
+    @apply inline-flex min-h-[48px] items-center justify-center rounded-full bg-gradient-to-r from-accent to-accent2 px-6 text-[15px] font-semibold text-onAccent transition hover:brightness-110;
   }
   .btn-ghost {
-    @apply inline-flex min-h-[48px] items-center justify-center rounded-full border border-paper/40 bg-night/60 px-6 text-[15px] font-semibold text-paper transition hover:border-paper;
+    @apply inline-flex min-h-[48px] items-center justify-center rounded-full border border-onNight/40 bg-night/60 px-6 text-[15px] font-semibold text-onNight transition hover:border-onNight;
   }
   .det-label {
     @apply absolute bottom-full left-0 mb-1.5 whitespace-nowrap rounded-[3px] bg-night/80 px-1.5 py-0.5 font-mono text-xs font-medium transition-colors;
@@ -36,7 +36,7 @@
 
 /* Detection box: four corner brackets drawn with gradients, coloured by --det */
 .det {
-  --det: #fbbd27;
+  --det: rgb(var(--accent));
   --len: 14px;
   position: absolute;
   left: 0;
@@ -67,7 +67,7 @@
 .det:hover .det-label,
 .det:focus-visible .det-label {
   background: var(--det);
-  color: #121211;
+  color: rgb(var(--night));
 }
 .det[data-flip="true"] .det-label {
   left: auto;
