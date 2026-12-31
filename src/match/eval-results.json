@@ -1,0 +1,47 @@
+{
+  "note": "Labels written by an AI from the resume before running; not reviewed by a person. The same AI wrote the matcher.",
+  "model": "Xenova/bge-small-en-v1.5 (q8)",
+  "thresholds": {
+    "lexPartial": 0.4,
+    "lexMatch": 0.6,
+    "cosPartial": 0.625,
+    "cosMatch": 0.66
+  },
+  "jds": {
+    "dev": 8,
+    "heldOut": 4
+  },
+  "dev": {
+    "lexical": {
+      "lines": 93,
+      "accuracy": 0.903,
+      "matchPrecision": 1,
+      "matchRecall": 0.854
+    },
+    "embeddings": {
+      "lines": 93,
+      "accuracy": 0.914,
+      "matchPrecision": 1,
+      "matchRecall": 0.878
+    }
+  },
+  "heldOut": {
+    "lexical": {
+      "lines": 36,
+      "accuracy": 0.972,
+      "matchPrecision": 1,
+      "matchRecall": 1
+    },
+    "embeddings": {
+      "lines": 36,
+      "accuracy": 0.972,
+      "matchPrecision": 1,
+      "matchRecall": 1
+    }
+  },
+  "splitter": {
+    "missed": 0,
+    "extra": 0
+  },
+  "shipped": "lexical"
+}
