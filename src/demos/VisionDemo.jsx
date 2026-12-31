@@ -224,9 +224,9 @@ const VisionDemo = () => {
                     type="button"
                     onClick={() => choose(key)}
                     aria-pressed={pick === key}
-                    className={`block w-full transition active:scale-[0.97] ${pick === key ? "opacity-100" : "opacity-50 hover:opacity-100"}`}
+                    className="group block w-full transition active:scale-[0.97]"
                   >
-                    <img src={p.src} alt="" loading="lazy" className="h-14 w-full object-cover sm:h-16 sm:w-24" />
+                    <img src={p.src} alt="" loading="lazy" className={`h-14 w-full object-cover transition group-hover:opacity-100 sm:h-16 sm:w-24 ${pick === key ? "" : "opacity-50"}`} />
                     <span className={`mt-1 block border-t-2 pt-1 text-[13px] font-semibold ${pick === key ? "border-accent" : "border-transparent"}`}>{p.name}</span>
                   </button>
                 </li>

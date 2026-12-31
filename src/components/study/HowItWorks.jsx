@@ -119,7 +119,7 @@ const HowItWorks = () => {
                 type="button"
                 aria-current={active === i ? "step" : undefined}
                 onClick={() => refs.current[i].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
-                className={`min-h-[56px] border-b-4 font-slab text-xl font-extrabold transition-colors duration-200 active:scale-[0.97] sm:text-4xl lg:text-5xl ${active === i ? "border-accentText text-ink" : "border-transparent text-stone/50 hover:text-ink"}`}
+                className={`min-h-[56px] border-b-4 font-slab text-xl font-extrabold transition-colors duration-200 active:scale-[0.97] sm:text-4xl lg:text-5xl ${active === i ? "border-accentText text-ink" : "border-transparent text-stone hover:text-ink"}`}
               >
                 It {c.word}.
               </button>

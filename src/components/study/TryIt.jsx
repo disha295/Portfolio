@@ -49,7 +49,7 @@ const TryIt = () => {
         <ul>
           {contract.map(([name, n], i) => (
             <li key={name} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 border-t border-line py-4 sm:grid-cols-[7rem_1fr_auto]">
-              <h3 className="font-slab text-xl font-extrabold">{name}</h3>
+              <p className="font-slab text-xl font-extrabold">{name}</p>
               <div className="order-3 col-span-2 space-y-1.5 sm:order-none sm:col-span-1">
                 <Dots cols={cols} n={n} kind={(k) => (k < n ? "border-ink bg-ink" : off)} />
                 <Dots
