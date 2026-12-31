@@ -23,11 +23,27 @@ export const palettes = {
   },
 };
 
-export const defaultPalette = "plum";
+const STORE = "theme";
+
+export const savedPalette = () => {
+  try {
+    const key = localStorage.getItem(STORE);
+    if (Object.hasOwn(palettes, key)) return key;
+  } catch {
+    // Storage blocked: use the default
+  }
+  return "cobalt";
+};
 
 const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ");
 
 export const applyPalette = (key) => {
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", palettes[key].night);
+  try {
+    localStorage.setItem(STORE, key);
+  } catch {
+    // Storage blocked: the theme lasts for this visit only
+  }
   for (const [token, hex] of Object.entries(palettes[key]))
     if (token !== "name") document.documentElement.style.setProperty(`--${token}`, channels(hex));
 };
