@@ -105,7 +105,7 @@ const Pipeline = () => {
         </div>
 
         <div className="mt-8" aria-live="polite">
-          <p className={`text-big ${alert === "HRV Alert" ? "text-accentText" : ""}`} data-testid="alert">
+          <p className={`text-sub ${alert === "HRV Alert" ? "text-accentText" : ""}`} data-testid="alert">
             {alert}
           </p>
           <p className="mt-3 max-w-[62ch]" data-testid="hrv">

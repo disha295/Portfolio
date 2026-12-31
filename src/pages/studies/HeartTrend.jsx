@@ -1,10 +1,7 @@
 import { useRef, useState } from "react";
 import EcgDemo, { AnomalyStrip } from "../../demos/EcgDemo";
-import NextProject from "../../components/study/NextProject";
-import { Ink, Opening, Out, Say, Shot, Strip, useTint } from "../../components/study/Study";
-import projects from "../../data/projects";
-
-const p = projects.find((x) => x.slug === "hearttrend");
+import ProjectPage from "../../components/study/ProjectPage";
+import { Block, Shot, Strip, soft } from "../../components/study/Study";
 
 const SHOTS = [
   ["heart-overview", "Cardiovascular dashboard with a metric table and two anomaly charts", 1400, 1118],
@@ -19,7 +16,7 @@ const Shots = () => {
   return (
     <>
       <Strip label="HeartTrend dashboards">
-        {SHOTS.map((s) => (
+        {SHOTS.slice(0, 3).map((s) => (
           <Shot
             key={s[0]}
             img={s[0]}
@@ -37,7 +34,7 @@ const Shots = () => {
         ref={dialog}
         aria-label={open[1]}
         onClick={(e) => e.target === dialog.current && dialog.current.close()}
-        className="max-h-[92vh] w-[min(96vw,1400px)] overflow-auto bg-paper p-0 text-ink backdrop:bg-ink/80"
+        className="max-h-[92vh] w-[min(96vw,1400px)] overflow-auto rounded-xl bg-paper p-0 text-ink backdrop:bg-ink/80"
       >
         <form method="dialog" className="sticky top-0 flex items-center justify-between gap-4 bg-paper px-5 py-2">
           <span>{open[1]}</span>
@@ -49,37 +46,40 @@ const Shots = () => {
   );
 };
 
-const HeartTrend = () => {
-  useTint("hearttrend");
-  return (
-    <article>
-      <Opening title={<>I built <Out href={p.link}>HeartTrend</Out> to find the odd day in years of heartbeats.</>}>
-        <p>It is my dashboard for long-term Apple Health data. It starts with spotting each beat.</p>
-      </Opening>
-      <EcgDemo />
-
-      <section aria-label="Anomaly detection" className="py-24 lg:py-36">
+const parts = {
+  design: {
+    title: "I designed the dashboards.",
+    line: "Heart, sleep and activity trends in Tableau. Open one to see it larger.",
+    body: <Shots />,
+  },
+  code: {
+    title: "I wrote the signal code.",
+    line: "Python that filters a heartbeat and finds each beat. This browser version runs on a synthetic signal.",
+    body: <EcgDemo />,
+  },
+  ai: {
+    title: "A language model writes the note.",
+    line: "It turns an unusual change into a short weekly nudge.",
+    body: (
+      <>
+        <div className="gutter mb-16">
+          <img src="/media/heart-nudges.webp" alt={SHOTS[3][1]} width="1400" height="1050" loading="lazy" className={`block h-auto w-full max-w-[52rem] ${soft}`} />
+        </div>
         <AnomalyStrip />
-      </section>
-
-      <section aria-labelledby="shots" className="py-24 lg:py-36">
-        <Say id="shots" title={<>Flags become <Ink>a short weekly nudge</Ink>.</>} className="mb-14">
-          <p>I charted the Apple Health export in Tableau and had a large language model write a note on whatever changed. These are the real screens.</p>
-        </Say>
-        <Shots />
-      </section>
-
-      <section aria-labelledby="next" className="pt-24 lg:pt-36">
-        <Say id="next" title={<>Some nudges read <Ink>a quiet week</Ink> as too much noise.</>}>
-          <p>Next I&rsquo;d check every nudge against the direction of its trend before showing it.</p>
-          <p className="pt-4">
-            <a href={p.link} target="_blank" rel="noreferrer" className="btn-primary">{p.linkLabel}</a>
-          </p>
-        </Say>
-      </section>
-      <NextProject slug="recommendation-system" />
-    </article>
-  );
+      </>
+    ),
+  },
+  result: {
+    title: "Unusual days stand out.",
+    line: "Years of Apple Health data become a few days worth a second look.",
+    body: (
+      <Block title="What I would fix next">
+        <p>Some nudges read a quiet week as too much noise. I&rsquo;d check every nudge against the direction of its trend before showing it.</p>
+      </Block>
+    ),
+  },
 };
+
+const HeartTrend = () => <ProjectPage slug="hearttrend" name="HeartTrend" line="Years of Apple Health data, made readable." parts={parts} />;
 
 export default HeartTrend;

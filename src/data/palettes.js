@@ -1,29 +1,29 @@
-// One quiet surface per theme. night/onNight = demo stage, a small step away from the page.
-// accentText = the only accent on the page; accent/accent2/onAccent fill marks and the one main button.
+// Four lights for one collection. bg/ink/accent match the 3D studio lighting in src/collection/studio.js.
+// night/onNight = demo stage, a small step away from the page. accent fills marks and buttons.
 export const palettes = {
   daylight: {
     name: "White",
-    night: "#F1F3F5", onNight: "#101214", accent: "#C4124E", accent2: "#C4124E", design: "#0A6A96", frame: "#6C7378", onAccent: "#FFFFFF",
-    paper: "#FFFFFF", ink: "#101214", stone: "#585D62", line: "#D6D9DC", accentText: "#C4124E",
+    night: "#EEF3FB", onNight: "#14204A", accent: "#2C53C4", accent2: "#2C53C4", design: "#0A6A96", frame: "#6A7AA8", onAccent: "#FFFFFF",
+    paper: "#FFFFFF", ink: "#14204A", stone: "#4A567A", line: "#D5DDED", accentText: "#2C53C4",
   },
-  cobalt: {
-    name: "Cobalt",
-    night: "#12299A", onNight: "#FFFFFF", accent: "#FFB4A8", accent2: "#FFB4A8", design: "#A5E4FF", frame: "#93A6F5", onAccent: "#0B1A52",
-    paper: "#1531B0", ink: "#FFFFFF", stone: "#CBD5FF", line: "#4A62CC", accentText: "#FFB4A8",
+  blue: {
+    name: "Blue",
+    night: "#D3E0F3", onNight: "#0F1C45", accent: "#2147B0", accent2: "#2147B0", design: "#0B567C", frame: "#5D6F9E", onAccent: "#FFFFFF",
+    paper: "#E3ECF8", ink: "#0F1C45", stone: "#3B4A72", line: "#B9C9E4", accentText: "#2147B0",
   },
   forest: {
     name: "Forest",
-    night: "#0F3A32", onNight: "#F1FAF5", accent: "#D3C0FF", accent2: "#D3C0FF", design: "#8FE8C2", frame: "#79A898", onAccent: "#0B2E27",
-    paper: "#0B2E27", ink: "#F1FAF5", stone: "#B2CDC3", line: "#2F564C", accentText: "#D3C0FF",
+    night: "#294A3F", onNight: "#F2F6F1", accent: "#B9DFC9", accent2: "#B9DFC9", design: "#A9D8E8", frame: "#8FB0A2", onAccent: "#1F3830",
+    paper: "#1F3830", ink: "#F2F6F1", stone: "#C3D3CA", line: "#42655A", accentText: "#B9DFC9",
   },
   plum: {
     name: "Plum",
-    night: "#381832", onNight: "#FFF1F6", accent: "#FF9CC2", accent2: "#FF9CC2", design: "#C9B2FF", frame: "#B98AA8", onAccent: "#2A0F24",
-    paper: "#2A0F24", ink: "#FFF1F6", stone: "#D9BACC", line: "#5A3450", accentText: "#FF9CC2",
+    night: "#4A3052", onNight: "#F8F1F8", accent: "#E4C4EE", accent2: "#E4C4EE", design: "#C2C8FF", frame: "#B79DBE", onAccent: "#3A2440",
+    paper: "#3A2440", ink: "#F8F1F8", stone: "#D9C8DC", line: "#654A6E", accentText: "#E4C4EE",
   },
 };
 
-const STORE = "quiet-theme";
+const STORE = "collection-light";
 
 export const savedPalette = () => {
   try {

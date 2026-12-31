@@ -23,13 +23,34 @@ const titleFor = (pathname) => {
 };
 
 const App = () => {
-  const { pathname } = useLocation();
+  const { pathname, hash, key } = useLocation();
   const [palette, setPalette] = useState(savedPalette);
   useLayoutEffect(() => applyPalette(palette), [palette]);
   // Layout effect, so it runs before a page's own effects scroll to a #hash
   useLayoutEffect(() => {
-    window.scrollTo(0, 0);
+    if (!window.location.hash) window.scrollTo(0, 0);
   }, [pathname]);
+  // Pages load lazily: wait for the target of a #hash to exist, then land on it (and again once the page above it has settled)
+  useEffect(() => {
+    if (!hash) return;
+    let frame = 0, again = 0, tries = 0, touched = false;
+    const stop = () => (touched = true);
+    const land = () => document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+    const look = () => {
+      if (document.getElementById(decodeURIComponent(hash.slice(1)))) {
+        land();
+        again = setTimeout(() => !touched && land(), 700);
+      } else if (tries++ < 180) frame = requestAnimationFrame(look);
+    };
+    look();
+    const events = ["wheel", "touchstart", "keydown", "pointerdown"];
+    events.forEach((e) => window.addEventListener(e, stop, { passive: true }));
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(again);
+      events.forEach((e) => window.removeEventListener(e, stop));
+    };
+  }, [pathname, hash, key]);
   useEffect(() => {
     document.title = titleFor(pathname);
   }, [pathname]);
@@ -44,11 +65,12 @@ const App = () => {
 
   return (
     <>
+      <a href="#main" className="skip">Skip to content</a>
       <Navbar palette={palette} onPalette={changePalette} />
-      <main key={pathname} className="page-in min-h-screen">
+      <main id="main" tabIndex={-1} key={pathname} className="page-in min-h-screen">
         <Suspense fallback={null}>
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Home palette={palette} />} />
           <Route path="/work" element={<Navigate to="/" replace />} />
           <Route path="/work/brilliant-builders" element={<BrilliantBuilders />} />
           <Route path="/work/angstrom" element={<Angstrom />} />

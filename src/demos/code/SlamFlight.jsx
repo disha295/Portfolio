@@ -155,8 +155,8 @@ const SlamFlight = () => {
   const active = [["stereo_inertial_euroc"], ["evo_ape"], ["median RMSE"]][tab];
 
   return (
-    <div ref={ref} className="grid bg-night text-onNight lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-      <div className="min-w-0">
+    <div ref={ref} className="grid items-start gap-6 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)]">
+      <div className="min-w-0 overflow-hidden rounded-xl bg-night text-onNight">
         <div
           ref={host}
           tabIndex={0}
@@ -176,11 +176,11 @@ const SlamFlight = () => {
           }}
           onPointerUp={() => (drag.current = null)}
           onPointerCancel={() => (drag.current = null)}
-          className="h-[60vh] max-h-[38rem] min-h-[20rem] cursor-grab touch-pan-y active:cursor-grabbing"
+          className="h-[42vh] max-h-[24rem] min-h-[16rem] cursor-grab touch-pan-y active:cursor-grabbing"
         >
           {failed && <p className="p-6">The 3D view needs WebGL. The alignment below still runs on the same path.</p>}
         </div>
-        <div className="gutter pb-10">
+        <div className="px-4 pb-5 sm:px-6">
           <p className="flex flex-wrap items-center justify-between gap-x-4 text-label">
             <span>
               <span aria-hidden="true">━ </span>Ground truth, drone at <span ref={clock} className="font-mono" />

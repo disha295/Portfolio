@@ -1,45 +1,34 @@
-import { useEffect, useRef } from "react";
-import useInView from "../../interaction/useInView";
+import { useRef } from "react";
 
-// The pieces every project page is built from: a tinted page, big sentences, huge media.
+// The small pieces the project pages and their demos are built from.
 
-export const useTint = (slug) =>
-  useEffect(() => {
-    document.documentElement.dataset.tint = slug;
-    return () => delete document.documentElement.dataset.tint;
-  }, [slug]);
+export const soft = "rounded-xl shadow-[0_18px_48px_-24px_rgb(16_28_74/0.28)]";
 
-export const Out = ({ href, children }) => (
-  <a href={href} target="_blank" rel="noreferrer" className="name">
+export const Out = ({ href, children, className = "tl" }) => (
+  <a href={href} target="_blank" rel="noreferrer" className={className}>
     {children}
   </a>
 );
 
-export const Ink = ({ children }) => <span className="text-ink">{children}</span>;
-
-const Words = ({ children }) => children && <div className="mt-8 max-w-[62ch] space-y-4">{children}</div>;
-
-export const Opening = ({ title, children }) => (
-  <header className="gutter pb-16 pt-16 lg:pb-24 lg:pt-28">
-    <h1 className="max-w-[17em] text-big text-stone">{title}</h1>
-    <Words>{children}</Words>
-  </header>
-);
-
-export const Say = ({ id, title, children, className = "" }) => (
+// A titled block inside one of the four parts
+export const Block = ({ id, title, children, className = "" }) => (
   <div className={`gutter ${className}`}>
-    <h2 id={id} className="max-w-[17em] scroll-mt-10 text-big text-stone">{title}</h2>
-    <Words>{children}</Words>
+    <h3 id={id} className="text-sub">{title}</h3>
+    {children && <div className="mt-2 max-w-[62ch] space-y-3 text-stone">{children}</div>}
   </div>
 );
 
-// Slow uncover. The unclipped wrapper is what gets observed.
-export const Uncover = ({ children, className = "" }) => {
-  const [ref, seen] = useInView({ once: true, threshold: 0.1 });
+export const Shot = ({ img, alt, w, h, note, onOpen, tall = "lg:h-[min(56vh,28rem)]" }) => {
+  const pic = <img src={`/media/${img}.webp`} alt={onOpen ? `${alt}. Open larger.` : alt} width={w} height={h} loading="lazy" draggable="false" className={`block h-auto w-full ${soft} ${tall} lg:w-auto lg:max-w-none`} />;
   return (
-    <div ref={ref} className={className}>
-      <div className="reveal" data-seen={seen}>{children}</div>
-    </div>
+    <li className="w-[82vw] shrink-0 lg:w-auto">
+      {onOpen ? (
+        <button type="button" onClick={onOpen} className="block w-full cursor-zoom-in rounded-xl">{pic}</button>
+      ) : (
+        pic
+      )}
+      {note && <p className="mt-3 max-w-[46ch] text-label text-stone lg:w-0 lg:min-w-full">{note}</p>}
+    </li>
   );
 };
 
@@ -52,7 +41,7 @@ export const Strip = ({ label, children }) => {
     <ul
       tabIndex={0}
       aria-label={label}
-      className="gutter flex cursor-grab select-none scroll-px-5 items-start gap-4 overflow-x-auto overscroll-x-contain py-2 [scrollbar-width:thin] focus-visible:-outline-offset-4 active:cursor-grabbing sm:scroll-px-8 lg:scroll-px-12"
+      className="gutter flex cursor-grab select-none scroll-px-5 items-start gap-5 overflow-x-auto overscroll-x-contain pb-8 pt-2 [scrollbar-width:thin] focus-visible:-outline-offset-4 active:cursor-grabbing sm:scroll-px-8 lg:scroll-px-12"
       onPointerDown={(e) => {
         moved.current = false;
         if (e.pointerType === "mouse" && !e.button) drag.current = { x: e.clientX, from: e.currentTarget.scrollLeft };
@@ -75,21 +64,6 @@ export const Strip = ({ label, children }) => {
     >
       {children}
     </ul>
-  );
-};
-
-// One screen in a Strip: all the same height on a wide page, full width on a phone
-export const Shot = ({ img, alt, w, h, note, onOpen }) => {
-  const pic = <img src={`/media/${img}.webp`} alt={onOpen ? `${alt}. Open larger.` : alt} width={w} height={h} loading="lazy" draggable="false" className="block h-auto w-full lg:h-[min(68vh,40rem)] lg:w-auto lg:max-w-none" />;
-  return (
-    <li className="w-[86vw] shrink-0 lg:w-auto">
-      {onOpen ? (
-        <button type="button" onClick={onOpen} className="block w-full cursor-zoom-in focus-visible:-outline-offset-4">{pic}</button>
-      ) : (
-        pic
-      )}
-      {note && <p className="mt-3 max-w-[46ch] text-stone lg:w-0 lg:min-w-full">{note}</p>}
-    </li>
   );
 };
 

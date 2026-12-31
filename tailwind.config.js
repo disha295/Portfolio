@@ -5,14 +5,16 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Hanken Grotesk Variable"', "system-ui", "sans-serif"],
+        sans: ['"Instrument Sans Variable"', "system-ui", "sans-serif"],
         mono: ['"JetBrains Mono Variable"', "ui-monospace", "monospace"],
       },
-      // Two sizes carry the whole site: big and base. label is only for controls and marks inside demos, and code.
+      // name: the h1 of a page. big: section headings. sub: item titles. base: text. label: demo controls, marks, code.
       fontSize: {
-        big: ["clamp(2.625rem, min(5.6vw, 8.5vh), 7rem)", { lineHeight: "1.08", letterSpacing: "-0.028em", fontWeight: "300" }],
-        base: ["1.1875rem", { lineHeight: "1.5" }],
-        label: ["0.875rem", { lineHeight: "1.45" }],
+        name: ["clamp(2.75rem, 5.2vw, 4.5rem)", { lineHeight: "1.02", letterSpacing: "-0.025em", fontWeight: "600" }],
+        big: ["clamp(1.875rem, 2.9vw, 2.5rem)", { lineHeight: "1.12", letterSpacing: "-0.018em", fontWeight: "600" }],
+        sub: ["1.375rem", { lineHeight: "1.3", fontWeight: "600" }],
+        base: ["1.125rem", { lineHeight: "1.6" }],
+        label: ["0.9375rem", { lineHeight: "1.45" }],
       },
       transitionTimingFunction: { quiet: "cubic-bezier(.2,.7,.1,1)" },
       colors: Object.fromEntries(

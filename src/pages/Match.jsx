@@ -11,7 +11,7 @@ const MIN_CHARS = 40;
 const byId = Object.fromEntries(corpus.map((c) => [c.id, c]));
 // The verdict is always a word; weight and ink only help
 const verdict = { match: ["Match", "font-semibold"], partial: ["Partial", "text-ink"], gap: ["Gap", "font-semibold text-accentText"] };
-const h2 = "max-w-[22ch] text-big text-stone";
+const h2 = "text-big";
 
 const askNote = {
   design: "This check cannot judge design skill. My work can.",
@@ -211,15 +211,13 @@ const Match = () => {
 
   return (
     <>
-      <section className="gutter pb-24 pt-16 lg:pt-24">
-        <h1 className="max-w-[24ch] text-big text-stone">
-          Check <span className="text-ink">me</span> against your job.
-        </h1>
-        <p className="mt-8 max-w-[62ch]">
+      <section className="gutter pb-16 pt-10 lg:pt-14">
+        <h1 className="max-w-[16ch] text-name">Check me against your job</h1>
+        <p className="mt-5 max-w-[62ch]">
           Paste a job description. Each requirement gets a match, partial or gap, with my evidence beside it. It all runs in your browser.
         </p>
 
-        <form onSubmit={submit} noValidate className="mt-12">
+        <form onSubmit={submit} noValidate className="mt-8 max-w-[60rem]">
           <label htmlFor="jd" className="block text-stone">Job description</label>
           <textarea
             id="jd"
@@ -232,7 +230,7 @@ const Match = () => {
             aria-invalid={Boolean(error)}
             aria-describedby={error ? "jd-error" : undefined}
             placeholder="Paste the requirements and responsibilities here"
-            className="mt-3 block w-full resize-y rounded-none border border-stone bg-transparent p-5 text-base text-ink placeholder:text-stone"
+            className="mt-2 block w-full resize-y rounded-xl border border-stone/60 bg-transparent p-5 text-base text-ink placeholder:text-stone"
           />
           {error && (
             <p id="jd-error" role="alert" className="mt-3 font-semibold text-accentText">{error}</p>
@@ -257,12 +255,10 @@ const Match = () => {
         </form>
       </section>
 
-      <section aria-labelledby={check ? "results-title" : undefined} aria-live="polite" className={check ? "gutter py-24" : undefined}>
+      <section aria-labelledby={check ? "results-title" : undefined} aria-live="polite" className={check ? "gutter py-12" : undefined}>
         {check && (
           <>
-            <h2 id="results-title" className={h2}>
-              Here is how <span className="text-ink">I compare</span>.
-            </h2>
+            <h2 id="results-title" className={h2}>Results</h2>
             {!model && !import.meta.env.VITE_REVIEW && (
               <div className="mt-6 flex flex-wrap items-center gap-x-4">
                 <button type="button" onClick={compareMeaning} className="tl">Compare meaning too</button>
@@ -280,21 +276,17 @@ const Match = () => {
         )}
       </section>
 
-      <section className="gutter py-24 lg:py-32">
-        <h2 className={h2}>
-          Here is <span className="text-ink">how it works</span>.
-        </h2>
-        <div className="mt-8 max-w-[62ch] space-y-5">
+      <section className="gutter py-16 lg:py-24">
+        <h2 className={h2}>How it works</h2>
+        <div className="mt-5 max-w-[62ch] space-y-4 text-stone">
           <p>The page splits the job post into requirement lines. It looks for named tools and skills in each line and checks them against short statements from my resume and the two websites I designed.</p>
           <p>If you ask for it, a small language model (bge-small) then compares meaning. It helps with lines that name no tool. A named technology I have no evidence for is not marked as a match.</p>
           <p>The text you paste stays in your browser. The model and its runtime are downloaded from this site, and nothing you paste is sent anywhere.</p>
           <p>It can be wrong. It reads words and rough meaning, not depth of experience. There is no overall fit score.</p>
         </div>
 
-        <h2 className={`${h2} mt-32`}>
-          Here is how well <span className="text-ink">it did in testing</span>.
-        </h2>
-        <p className="mt-8 max-w-[62ch]">
+        <h2 className={`${h2} mt-20`}>How it did in testing</h2>
+        <p className="mt-5 max-w-[62ch]">
           Held-out test: {held.lines} requirement lines from {results.jds.heldOut} invented job descriptions that were not used to tune the thresholds. The totals were seen once before the final changes, so the test is not fully blind.
         </p>
         <dl className="mt-8 max-w-[62ch]">

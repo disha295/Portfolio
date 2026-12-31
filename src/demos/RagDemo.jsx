@@ -20,7 +20,7 @@ const scoresFor = (q) => {
 };
 const spread = Object.fromEntries(evidence.ids.map((id, i) => [id, { x: ((i * 37) % 101) / 101, y: 8 + ((i * 53) % 84) }]));
 
-const RagDemo = ({ className = "" }) => {
+const RagDemo = ({ className = "", level: H = "h2" }) => {
   const [q, setQ] = useState(null);
   const [typed, setTyped] = useState("");
   const [bar, setBar] = useState(BAR);
@@ -85,11 +85,11 @@ const RagDemo = ({ className = "" }) => {
   };
 
   return (
-    <section aria-labelledby="rag-title" className={`gutter py-16 lg:py-20 ${className}`}>
-      <h2 id="rag-title" className="max-w-[22ch] text-big text-stone">
-        Ask <span className="text-ink">my work</span> a question.
-      </h2>
-      <p className="mt-8 max-w-[62ch]">Real embeddings (bge-small), compared live in your browser. Answers are quotes, not generated.</p>
+    <section aria-labelledby="rag-title" className={`gutter ${className}`}>
+      <H id="rag-title" className={H === "h2" ? "text-big" : "text-sub"}>
+        Ask my work
+      </H>
+      <p className="mt-3 max-w-[62ch] text-stone">Real embeddings (bge-small), compared live in your browser. Answers are quotes, not generated.</p>
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
         <ul className="self-start">
@@ -111,7 +111,7 @@ const RagDemo = ({ className = "" }) => {
         </ul>
 
         <div ref={out} className="min-w-0 scroll-mt-8">
-          <p className="min-h-[5.75rem] max-w-[24ch] text-big" aria-live="polite">
+          <p className="min-h-[4rem] max-w-[36ch] text-sub" aria-live="polite">
             {typed || <span className="text-stone">Pick a question. Watch what it finds.</span>}
           </p>
 
@@ -119,7 +119,7 @@ const RagDemo = ({ className = "" }) => {
             <span>closer to the question</span>
             <span>further away</span>
           </div>
-          <div className="mt-2 bg-night px-3.5">
+          <div className="mt-2 rounded-xl bg-night px-3.5">
             <div
               ref={field}
               data-snap="drag me"

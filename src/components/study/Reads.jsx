@@ -1,8 +1,5 @@
 import { useState } from "react";
-import { Say, Ink, choice } from "./Study";
-import PointCloudReveal from "../../demos/PointCloudReveal";
-import { evidence } from "../../data/evidence";
-import InspectRoom from "../../demos/InspectRoom";
+import { choice } from "./Study";
 
 // Invented sample text. Each marked sentence carries one extracted item.
 const items = [
@@ -33,7 +30,7 @@ const Reads = () => {
   });
 
   return (
-    <div className="gutter mt-14 grid gap-8 lg:grid-cols-[14rem_minmax(0,62ch)] lg:gap-16">
+    <div className="gutter mt-6 grid gap-8 lg:grid-cols-[14rem_minmax(0,62ch)] lg:gap-16">
       <div role="group" aria-label="Pick an item" className="flex flex-wrap items-start gap-x-7 lg:flex-col">
         {items.map((it) => (
           <button key={it.id} type="button" aria-pressed={pinned === it.id} {...bind(it.id)} className={choice(active === it.id)}>
@@ -56,50 +53,4 @@ const Reads = () => {
   );
 };
 
-const chapters = [
-  {
-    id: "reads",
-    title: <><Ink>It reads</Ink> the contract.</>,
-    line: `I built a self-hosted RAG pipeline on Llama 3, FAISS and bge-small. Across ${evidence.rfps.value} RFPs it cut review time ${evidence.reviewTime.value}.`,
-    body: <Reads />,
-  },
-  {
-    id: "sees",
-    title: <><Ink>It sees</Ink> the room as you walk through it.</>,
-    line: "I built the SLAM pipeline that rebuilds the room as a point cloud while you walk. Drag the line across.",
-    body: <PointCloudReveal className="mx-auto mt-14 w-full max-w-[150svh]" />,
-  },
-  {
-    id: "checks",
-    title: <><Ink>It checks</Ink> what is there.</>,
-    line: "It finds the doors, windows, AC vents and other fixtures in a room and turns them into an inspection list. Look around to find the rest.",
-    body: <InspectRoom />,
-  },
-];
-
-const HowItWorks = () => (
-  <>
-    <nav aria-label="Chapters" className="gutter flex flex-wrap gap-x-7 pt-16">
-      {chapters.map((c) => (
-        <button
-          key={c.id}
-          type="button"
-          onClick={() => document.getElementById(c.id).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
-          className="tl"
-        >
-          It {c.id}
-        </button>
-      ))}
-    </nav>
-    {chapters.map((c) => (
-      <section key={c.id} aria-labelledby={c.id} className="py-20 lg:py-28">
-        <Say id={c.id} title={c.title}>
-          <p>{c.line}</p>
-        </Say>
-        {c.body}
-      </section>
-    ))}
-  </>
-);
-
-export default HowItWorks;
+export default Reads;

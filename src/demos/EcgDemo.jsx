@@ -170,8 +170,10 @@ const EcgDemo = () => {
 
   return (
     <div ref={ref}>
-      <div className="bg-night py-6">
+      <div className="gutter">
+        <div className="rounded-xl bg-night py-6">
         <canvas ref={canvas} className="block h-64 w-full sm:h-80 lg:h-[26rem]" role="img" aria-label="Synthetic ECG trace with a dot on each detected heartbeat" />
+        </div>
       </div>
       <div className="gutter">
         <p className="mt-2 flex flex-wrap items-center justify-between gap-x-6 text-label text-stone">
@@ -184,8 +186,8 @@ const EcgDemo = () => {
           <div>
             {res && (
               <>
-                <p className="text-big text-stone">
-                  It measures <span className="tabular-nums text-ink" data-testid="bpm">{Math.round(res.bpm)}</span> beats a minute. The real rate is{" "}
+                <p className="text-sub">
+                  It measures <span className="tabular-nums text-accentText" data-testid="bpm">{Math.round(res.bpm)}</span> beats a minute. The real rate is{" "}
                   <span className="tabular-nums">{Math.round(res.real.bpm)}</span>.
                 </p>
                 <p className="mt-6 max-w-[62ch]" data-testid="counts">
@@ -238,10 +240,11 @@ export const AnomalyStrip = () => {
 
   return (
     <div className="gutter">
-      <h2 className="max-w-[17em] text-big text-stone" aria-live="polite">
-        At {t.toFixed(1)} standard deviations, <span className="text-ink"><span data-testid="flagged">{flagged.length}</span> days of the year</span> stand out.
-      </h2>
-      <svg viewBox="0 0 364 100" preserveAspectRatio="none" className="mt-16 h-64 w-full overflow-visible sm:h-96" role="img" aria-label="Simulated daily resting heart rate for one year with unusual days marked">
+      <h3 className="text-sub">Days that stand out</h3>
+      <p className="mt-2 max-w-[62ch] text-stone" aria-live="polite">
+        At {t.toFixed(1)} standard deviations, <span className="font-semibold text-ink"><span data-testid="flagged">{flagged.length}</span> days of the year</span> stand out.
+      </p>
+      <svg viewBox="0 0 364 100" preserveAspectRatio="none" className="mt-8 h-56 w-full overflow-visible sm:h-72" role="img" aria-label="Simulated daily resting heart rate for one year with unusual days marked">
         <polyline points={days.map((v, d) => `${d},${y(v)}`).join(" ")} fill="none" className="stroke-ink" strokeWidth="1.25" vectorEffect="non-scaling-stroke" />
         {flagged.map((p) => (
           <path key={p.d} d={`M${p.d} ${y(p.v)}h.001`} className="stroke-accentText" strokeWidth="10" strokeLinecap="round" vectorEffect="non-scaling-stroke" />

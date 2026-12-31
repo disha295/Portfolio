@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Ink, Say, Slider } from "../components/study/Study";
+import { Block, Slider } from "../components/study/Study";
 
 const Z = 1.96;
 const RECORDS = 1_300_000;
@@ -49,15 +49,15 @@ const IntervalDemo = () => {
   );
 
   return (
-    <section aria-labelledby="interval" className="py-24 lg:py-36">
-      <Say id="interval" title={<>When a model reads them all, <Ink>how far can you trust its count?</Ink></>}>
+    <div className="mt-16">
+      <Block title="How far to trust the count">
         <p>Hand-check a sample, then report a range instead of one number. Move the sliders.</p>
-      </Say>
+      </Block>
 
-      <div className="gutter mt-16">
-        <p className="text-big text-stone" data-testid="result">
-          <span className="block max-w-[17em]" aria-live="polite">
-            Between <span className="tabular-nums text-ink">{pct(lo)}</span> and <span className="tabular-nums text-ink">{pct(hi)}</span> right. On 1.3M records that is {count((1 - hi) * RECORDS)} to{" "}
+      <div className="gutter mt-8">
+        <p className="text-sub" data-testid="result">
+          <span className="block max-w-[40em]" aria-live="polite">
+            Between <span className="tabular-nums text-accentText">{pct(lo)}</span> and <span className="tabular-nums text-accentText">{pct(hi)}</span> right. On 1.3M records that is {count((1 - hi) * RECORDS)} to{" "}
             {count((1 - lo) * RECORDS)} wrong ones.
           </span>
         </p>
@@ -107,7 +107,7 @@ const IntervalDemo = () => {
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 };
 

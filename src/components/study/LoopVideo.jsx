@@ -27,7 +27,7 @@ const LoopVideo = ({ src, poster, label, className = "" }) => {
   };
 
   return (
-    <div>
+    <div className="gutter">
       <video
         ref={ref}
         src={src}
@@ -39,9 +39,9 @@ const LoopVideo = ({ src, poster, label, className = "" }) => {
         preload="metadata"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-        className={`block w-full object-cover ${className}`}
+        className={`block w-full rounded-xl object-cover ${className}`}
       />
-      <p className="gutter flex justify-end">
+      <p className="flex justify-end">
         <button type="button" onClick={toggle} className="tl">{playing ? "Pause video" : "Play video"}</button>
       </p>
     </div>

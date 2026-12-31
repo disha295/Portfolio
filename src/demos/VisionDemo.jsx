@@ -167,7 +167,7 @@ const VisionDemo = () => {
   });
 
   return (
-    <div ref={root} {...drop} className="gutter mt-14">
+    <div ref={root} {...drop} className="gutter mt-6">
       <ul className="mb-4 flex flex-wrap gap-x-6" aria-label="Choose a photo">
         {[...photos, ...(mine ? [mine] : [])].map((p, i) => {
           const key = i < photos.length ? i : "mine";
@@ -181,12 +181,12 @@ const VisionDemo = () => {
         })}
       </ul>
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
-        <div className="-mx-5 min-w-0 sm:mx-0">
+        <div className="min-w-0">
           <div
             className={`relative ${dragging ? "outline-dashed outline-2 outline-offset-4 outline-accentText" : ""}`}
             style={{ width: `min(100%, calc(84svh * ${photo.w / photo.h})${lowRes ? ", 900px" : ""})`, aspectRatio: `${photo.w} / ${photo.h}` }}
           >
-            <img src={photo.src} alt={photo.alt} className="block h-full w-full" />
+            <img src={photo.src} alt={photo.alt} className="block h-full w-full rounded-xl" />
             {photo.found.map((d, i) => {
               const [x0, y0, x1, y1] = d.box.map((v) => Math.min(1, Math.max(0, v)));
               const on = d.score >= min && i < count;
@@ -196,7 +196,7 @@ const VisionDemo = () => {
                 <button
                   type="button"
                   key={`${photo.src}${i}`}
-                  className={`absolute transition-opacity duration-300 ${on ? "" : "pointer-events-none invisible opacity-0"} ${note ? "border-[3px] border-accentText" : "border-[1.5px] border-white"}`}
+                  className={`absolute min-h-[44px] min-w-[44px] transition-opacity duration-300 ${on ? "" : "pointer-events-none invisible opacity-0"} ${note ? "border-[3px] border-accentText" : "border-[1.5px] border-white"}`}
                   aria-label={`${d.label}, score ${two(d.score)}${note ? `. Wrong: ${note}` : ""}`}
                   {...active(i)}
                   style={{

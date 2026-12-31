@@ -1,52 +1,60 @@
 import ChunkDemo from "../../demos/ChunkDemo";
 import RagDemo from "../../demos/RagDemo";
-import NextProject from "../../components/study/NextProject";
-import { Ink, Opening, Out, Say, Uncover, useTint } from "../../components/study/Study";
+import ProjectPage from "../../components/study/ProjectPage";
+import { Block, soft } from "../../components/study/Study";
 import { evidence } from "../../data/evidence";
 import projects from "../../data/projects";
 
 const p = projects.find((x) => x.slug === "hr-chatbot");
 
-const HrChatbot = () => {
-  useTint("hr-chatbot");
-  return (
-    <article>
-      <Opening title={<>I built an <Out href={p.link}>HR Chatbot</Out>, and it is only as good as what it retrieves.</>}>
-        <p>It answers HR questions from university web pages and PDFs, using LangChain, ChromaDB and Llama 3. I was a machine learning engineer at the University of Illinois Springfield.</p>
-      </Opening>
-      <Uncover className="mx-auto w-full lg:w-[86vw]">
-        <img src={p.image.src} alt={p.image.alt} width={p.image.w} height={p.image.h} className="block h-auto w-full" />
-      </Uncover>
-
-      <section aria-label="Retrieval, running on my resume" className="py-24 lg:py-36">
-        <RagDemo />
-      </section>
-
-      <section aria-labelledby="cut" className="py-24 lg:py-36">
-        <Say id="cut" title={<>Cut the page badly and <Ink>the answer breaks in two</Ink>.</>} className="mb-14" />
+const parts = {
+  design: {
+    title: "One question box.",
+    line: "Add a link or a PDF, then ask.",
+    body: (
+      <div className="gutter">
+        <img src={p.image.src} alt={p.image.alt} width={p.image.w} height={p.image.h} className={`block h-auto w-full max-w-[60rem] ${soft}`} />
+      </div>
+    ),
+  },
+  code: {
+    title: "I built the pipeline.",
+    line: "LangChain loads and splits the documents, ChromaDB stores them.",
+    body: (
+      <>
+        <Block title="Cut the page badly and the answer breaks in two" className="mb-8" />
         <ChunkDemo />
-      </section>
-
-      <section aria-labelledby="measured" className="py-24 lg:py-36">
-        <Say id="measured" title={<>I set out to take <Ink>{evidence.hrQueries.value} HR queries a month</Ink> off people&rsquo;s desks.</>}>
-          <p>I built a labeled evaluation set and tuned retrieval and prompts against it.</p>
+      </>
+    ),
+  },
+  ai: {
+    title: "I tuned and tested the answers.",
+    line: "Llama 3, with a labelled set scored on precision, recall and F1.",
+    body: (
+      <>
+        <Block title="Measured, not guessed" className="mb-16">
           <p>I set up precision, recall, F1 and confusion matrix scoring for every model and prompt change. It was the team&rsquo;s first metrics-driven review.</p>
           <p>For a document Q&amp;A feature, I fenced the model in so it answers only from the uploaded course material.</p>
-        </Say>
-      </section>
-
-      <section aria-labelledby="next" className="py-24 lg:py-36">
-        <Say id="next" title={<>Next, I&rsquo;d fix how it handles <Ink>follow-ups</Ink>.</>}>
-          <p>The code defines a history-aware retriever, but the answer path skips it.</p>
-          <p>Answers should show which page or PDF they came from. The index should persist instead of rebuilding every session.</p>
-          <p className="pt-4">
-            <a href={p.link} target="_blank" rel="noreferrer" className="btn-primary">{p.linkLabel}</a>
-          </p>
-        </Say>
-      </section>
-      <NextProject slug="hearttrend" />
-    </article>
-  );
+          <p>Below is the same retrieval idea running on my own resume and work, not on HR documents.</p>
+        </Block>
+        <RagDemo level="h3" />
+      </>
+    ),
+  },
+  result: {
+    title: `Built to take on ${evidence.hrQueries.value} HR questions a month.`,
+    line: "That was the target: questions off people\u2019s desks.",
+    body: (
+      <Block title="What I would fix next">
+        <p>The code defines a history-aware retriever, but the answer path skips it, so follow-ups suffer.</p>
+        <p>Answers should show which page or PDF they came from. The index should persist instead of rebuilding every session.</p>
+      </Block>
+    ),
+  },
 };
+
+const HrChatbot = () => (
+  <ProjectPage slug="hr-chatbot" name="HR Chatbot" line="Answers HR questions from university web pages and PDFs." parts={parts} />
+);
 
 export default HrChatbot;

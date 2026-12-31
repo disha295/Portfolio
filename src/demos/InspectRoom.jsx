@@ -392,7 +392,7 @@ const InspectRoom = () => {
           onPointerUp={up}
           onPointerCancel={() => (drag.current = null)}
           onKeyDown={key}
-          className="relative h-[clamp(24rem,68svh,34rem)] cursor-grab touch-pan-y select-none overflow-hidden bg-[#b9b6af] focus-visible:-outline-offset-4 active:cursor-grabbing lg:h-[clamp(34rem,86svh,56rem)]"
+          className="relative mx-[clamp(20px,5vw,72px)] rounded-xl h-[clamp(24rem,68svh,34rem)] cursor-grab touch-pan-y select-none overflow-hidden bg-[#b9b6af] focus-visible:-outline-offset-4 active:cursor-grabbing lg:h-[clamp(30rem,76svh,44rem)]"
         >
           <div ref={canvas} className="absolute inset-0" />
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">

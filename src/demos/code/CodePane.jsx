@@ -59,7 +59,7 @@ const CodePane = ({ files, tab = 0, onTab, active = [], note = "Private repo, ex
   };
 
   return (
-    <div className={`flex min-w-0 flex-col bg-night text-onNight ${className}`}>
+    <div className={`flex min-w-0 flex-col overflow-hidden rounded-xl bg-night text-onNight ${className}`}>
       {files.length > 1 && (
         <div className="flex flex-wrap gap-x-5 px-4" role="group" aria-label="Files">
           {files.map((f, i) => (
