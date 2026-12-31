@@ -1,248 +1,62 @@
-@import url("https://fonts.cdnfonts.com/css/general-sans");
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-html {
-  scroll-behavior: smooth;
-  margin: 0;
-  padding: 0;
-  overflow-x: hidden;
-}
-
-body {
-  margin: 0;
-  padding: 0;
-  width: 100dvw;
-  overflow-x: hidden;
-  background-color: white;
-  font-family: "General Sans", sans-serif;
-}
-
 @layer base {
-  @font-face {
-    font-family: "circular-web";
-    src: url("/fonts/circularweb-book.woff2") format("woff2");
+  :root { --page: rgb(var(--paper)); }
+  body {
+    @apply font-sans text-base text-ink antialiased;
+    background: var(--page);
+    transition: background-color 0.9s cubic-bezier(0.2, 0.7, 0.1, 1);
   }
+  h1, h2, h3 { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid rgb(var(--accentText)); outline-offset: 3px; border-radius: 6px; }
+}
 
-  @font-face {
-    font-family: "general";
-    src: url("/fonts/general.woff2") format("woff2");
+@layer components {
+  /* Text link and secondary button */
+  .tl {
+    @apply inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center text-accentText underline decoration-1 underline-offset-[5px] hover:decoration-2 active:opacity-55;
   }
-
-  @font-face {
-    font-family: "robert-medium";
-    src: url("/fonts/robert-medium.woff2") format("woff2");
+  .btn-primary {
+    @apply inline-flex min-h-[48px] items-center justify-center rounded-[10px] bg-accent px-6 text-base text-onAccent transition-opacity hover:opacity-85 active:opacity-70;
   }
-
-  @font-face {
-    font-family: "robert-regular";
-    src: url("/fonts/robert-regular.woff2") format("woff2");
-  }
-
-  @font-face {
-    font-family: "zentry";
-    src: url("/fonts/zentry-regular.woff2") format("woff2");
-  }
-
-  @font-face {
-    font-family: "ALLSORTS Regular";
-    src: url(https://framerusercontent.com/assets/wI0dkJWfxq1m6OE0OpmGeX9MXKE.woff2);
-    font-display: swap;
-  }
-
-  @font-face {
-    font-family: "Comico-Regular";
-    src: url("/fonts/Comico-Regular.woff2") format("woff2");
-    font-display: swap;
-  }
-
-  @font-face {
-    font-family: "Humble Monster Regular";
-    src: url("/fonts/Humble Monster Regular.woff2") format("woff2");
-    font-display: swap;
-  }
-
-  @font-face {
-    font-family: "Stardom-Regular";
-    src: url("/fonts/Stardom-Regular.woff2") format("woff2");
-    font-display: swap;
-  }
-
-  @font-face {
-    font-family: "Pencerio-Hairline";
-    src: url("/fonts/Pencerio-Hairline.woff2") format("woff2");
-    font-display: swap;
+  .gutter { padding-inline: clamp(20px, 5vw, 72px); }
+  /* A linked name inside a heading */
+  .name {
+    @apply text-ink underline decoration-ink/30 decoration-2 underline-offset-[0.14em] transition-colors duration-500 hover:decoration-ink active:opacity-55;
   }
 }
 
-@layer utilities {
-  .border-hsla {
-    @apply border border-white/20;
-  }
+/* Images uncover slowly from below, once. Pair with interaction/useInView */
+.reveal { clip-path: inset(100% 0 0 0); transition: clip-path 1.3s cubic-bezier(0.2, 0.7, 0.1, 1); }
+.reveal[data-seen="true"] { clip-path: inset(0); }
 
-  .nav-hover-btn {
-    @apply relative ms-10 font-general text-lg uppercase text-violet-50 after:absolute after:-bottom-0.5 after:left-0 after:h-[2px] after:w-full after:origin-bottom-right after:scale-x-0 after:bg-violet-200 after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.65_0.05_0.36_1)] hover:after:origin-bottom-left hover:after:scale-x-100  cursor-pointer;
-  }
-  .work-hover-btn {
-    @apply relative ms-10 font-general w-fit text-xs sm:text-left uppercase text-pink-800 after:absolute after:-bottom-0.5 after:left-0 after:h-[2px] after:w-full after:origin-bottom-right after:scale-x-0 after:bg-pink-800 after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.65_0.05_0.36_1)] hover:after:origin-bottom-left hover:after:scale-x-100 cursor-pointer;
-  }
+/* Theme change opens as a circle from the switcher */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: theme-open 0.6s cubic-bezier(0.3, 0.7, 0.2, 1); }
+@keyframes theme-open { from { clip-path: circle(0 at var(--tx) var(--ty)); } to { clip-path: circle(150vmax at var(--tx) var(--ty)); } }
 
-  .intro-hover-btn {
-    @apply relative font-general text-xs uppercase text-pink-800 after:absolute after:-bottom-0.5 after:left-0 after:h-[2px] after:w-full after:origin-bottom-right after:scale-x-0 after:bg-pink-800 after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.65_0.05_0.36_1)] hover:after:origin-bottom-left hover:after:scale-x-100 cursor-pointer;
-  }
-  .footer-hover-btn {
-    @apply relative font-general uppercase text-black 
-      w-fit sm:text-right text-sm
-      after:absolute after:-bottom-0.5 after:left-0 
-      after:h-[2px] after:w-full after:origin-bottom-right after:scale-x-0 
-      after:bg-pink-800 after:transition-transform after:duration-300 
-      after:ease-[cubic-bezier(0.65_0.05_0.36_1)] 
-      hover:text-pink-800 
-      hover:after:origin-bottom-left hover:after:scale-x-100 
-      cursor-pointer;
-  }
-
-  .floating-nav {
-    @apply bg-white/70 backdrop-blur-md shadow-md rounded-xl;
-  }
-
-  /* Hide scrollbar for smooth horizontal overflow */
-  .hide-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .hide-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { clip-path: none; transition: none; }
+  body { transition: none; }
+  ::view-transition-new(root) { animation: none; }
 }
 
-.indicator-line {
-  @apply h-1 w-px rounded-full bg-white transition-all duration-200 ease-in-out;
-}
+/* Page change: a plain fade */
+.page-in { animation: page-in 0.25s ease; }
+@keyframes page-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .page-in { animation: none; } }
 
-.indicator-line.active {
-  animation: indicator-line 0.5s ease infinite;
-  animation-delay: calc(var(--animation-order) * 0.1s);
-}
-
-@keyframes indicator-line {
-  0% {
-    height: 4px;
-    transform: translateY(-0px);
-  }
-  50% {
-    height: 16px;
-    transform: translateY(-4px);
-  }
-  100% {
-    height: 4px;
-    transform: translateY(-0px);
-  }
-}
-
-/* From Uiverse.io by G4b413l */
-/* https://uiverse.io/G4b413l/tidy-walrus-92 */
-.three-body {
-  --uib-size: 35px;
-  --uib-speed: 0.8s;
-  --uib-color: #5d3fd3;
-  position: relative;
-  display: inline-block;
-  height: var(--uib-size);
-  width: var(--uib-size);
-  animation: spin78236 calc(var(--uib-speed) * 2.5) infinite linear;
-}
-
-.three-body__dot {
-  position: absolute;
-  height: 100%;
-  width: 30%;
-}
-
-.three-body__dot:after {
-  content: "";
-  position: absolute;
-  height: 0%;
-  width: 100%;
-  padding-bottom: 100%;
-  background-color: var(--uib-color);
-  border-radius: 50%;
-}
-
-.three-body__dot:nth-child(1) {
-  bottom: 5%;
-  left: 0;
-  transform: rotate(60deg);
-  transform-origin: 50% 85%;
-}
-
-.three-body__dot:nth-child(1)::after {
-  bottom: 0;
-  left: 0;
-  animation: wobble1 var(--uib-speed) infinite ease-in-out;
-  animation-delay: calc(var(--uib-speed) * -0.3);
-}
-
-.three-body__dot:nth-child(2) {
-  bottom: 5%;
-  right: 0;
-  transform: rotate(-60deg);
-  transform-origin: 50% 85%;
-}
-
-.three-body__dot:nth-child(2)::after {
-  bottom: 0;
-  left: 0;
-  animation: wobble1 var(--uib-speed) infinite calc(var(--uib-speed) * -0.15)
-    ease-in-out;
-}
-
-.three-body__dot:nth-child(3) {
-  bottom: -5%;
-  left: 0;
-  transform: translateX(116.666%);
-}
-
-.three-body__dot:nth-child(3)::after {
-  top: 0;
-  left: 0;
-  animation: wobble2 var(--uib-speed) infinite ease-in-out;
-}
-
-@keyframes spin78236 {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes wobble1 {
-  0%,
-  100% {
-    transform: translateY(0%) scale(1);
-    opacity: 1;
-  }
-
-  50% {
-    transform: translateY(-66%) scale(0.65);
-    opacity: 0.8;
-  }
-}
-
-@keyframes wobble2 {
-  0%,
-  100% {
-    transform: translateY(0%) scale(1);
-    opacity: 1;
-  }
-
-  50% {
-    transform: translateY(66%) scale(0.65);
-    opacity: 0.8;
-  }
-}
+/* Shell: the header stays at the top. --head is its height; use it for anything sticky below it. */
+:root { --head: 72px; }
+@media (max-width: 767px) { :root { --head: 96px; } }
+html { scroll-padding-top: var(--head); }
+body { overflow-x: clip; }
+.navlink { @apply inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center text-ink decoration-1 underline-offset-[6px] hover:underline active:opacity-55; }
+.navlink[aria-current="page"] { text-decoration-line: underline; }
+.skip { @apply absolute left-3 -top-24 z-50 bg-paper px-4 py-3 text-accentText focus:top-3; }
+main:focus { outline: none; }

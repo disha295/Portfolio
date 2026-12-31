@@ -7,24 +7,16 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "preview": "vite preview"
   },
-  "homepage": ".",
   "dependencies": {
-    "@gsap/react": "^2.1.2",
-    "@studio-freight/lenis": "^1.0.42",
-    "@tailwindcss/aspect-ratio": "^0.4.2",
-    "clsx": "^2.1.1",
-    "framer-motion": "^12.9.2",
-    "gsap": "^3.12.7",
-    "lottie-react": "^2.4.1",
+    "@fontsource-variable/instrument-sans": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.2",
+    "@huggingface/transformers": "^4.4.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-icons": "^5.5.0",
     "react-router-dom": "^7.5.2",
-    "react-use": "^17.6.0"
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.22.0",
@@ -35,7 +27,6 @@
     "eslint": "^9.22.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.19",
-    "gh-pages": "^6.3.0",
     "globals": "^16.0.0",
     "postcss": "^8.5.3",
     "tailwindcss": "^3.4.17",

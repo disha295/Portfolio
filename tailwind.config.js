@@ -1,37 +1,28 @@
+// Color values live in src/data/palettes.js and arrive as CSS variables.
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
+  content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
       fontFamily: {
-        zentry: ["zentry", "sans-serif"],
-        general: ["general", "sans-serif"],
-        circular: ["circular-web", "sans-serif"],
-        robertm: ["robert-medium", "sans-serif"],
-        robertr: ["robert-regular", "sans-serif"],
-        allsorts: ['"ALLSORTS Regular"', "sans-serif"],
-        Humble: ["Humble Monster Regular", "sans-serif"],
-        stardom: ["Stardom-Regular", "sans-serif"],
-        Pencerio: ["Pencerio-Hairline", "sans-serif"],
-        Comico: ["Comico-Regular", "sans-serif"],
+        sans: ['"Instrument Sans Variable"', "system-ui", "sans-serif"],
+        mono: ['"JetBrains Mono Variable"', "ui-monospace", "monospace"],
       },
-      colors: {
-        blue: {
-          50: "#DFDFF0",
-          75: "#DFDFF2",
-          100: "#F0F2FA",
-          200: "#010101",
-          300: "#4FB7DD",
-        },
-        violet: {
-          300: "#5724FF",
-        },
-        yellow: {
-          100: "#8E983F",
-          300: "#EDFF66",
-        },
+      // name: the h1 of a page. big: section headings. sub: item titles. base: text. label: demo controls, marks, code.
+      fontSize: {
+        name: ["clamp(2.75rem, 5.2vw, 4.5rem)", { lineHeight: "1.02", letterSpacing: "-0.025em", fontWeight: "600" }],
+        big: ["clamp(1.875rem, 2.9vw, 2.5rem)", { lineHeight: "1.12", letterSpacing: "-0.018em", fontWeight: "600" }],
+        sub: ["1.375rem", { lineHeight: "1.3", fontWeight: "600" }],
+        base: ["1.125rem", { lineHeight: "1.6" }],
+        label: ["0.9375rem", { lineHeight: "1.45" }],
       },
+      transitionTimingFunction: { quiet: "cubic-bezier(.2,.7,.1,1)" },
+      colors: Object.fromEntries(
+        ["night", "onNight", "accent", "accent2", "onAccent", "design", "paper", "ink", "stone", "line", "accentText"].map(
+          (t) => [t, `rgb(var(--${t}) / <alpha-value>)`]
+        )
+      ),
     },
   },
-  plugins: [require("@tailwindcss/aspect-ratio")],
+  plugins: [],
 };
