@@ -1,27 +1,33 @@
 import { useEffect, useRef, useState } from "react";
 import useReducedMotion from "./useReducedMotion";
 
-// Muted looping clip with a pause button. Stays paused when the visitor asks for reduced motion.
-const LoopVideo = ({ src, poster, label }) => {
+// Muted looping clip with a pause button. Pauses offscreen, and stays paused under reduced motion.
+const LoopVideo = ({ src, poster, label, className = "" }) => {
   const ref = useRef(null);
   const [playing, setPlaying] = useState(false);
+  const stopped = useRef(false);
   const reduced = useReducedMotion();
 
   useEffect(() => {
     const v = ref.current;
     v.muted = true;
-    if (reduced) v.pause();
-    else v.play().catch(() => {});
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !reduced && !stopped.current) v.play().catch(() => {});
+      else v.pause();
+    });
+    io.observe(v);
+    return () => io.disconnect();
   }, [reduced]);
 
   const toggle = () => {
     const v = ref.current;
+    stopped.current = !v.paused;
     if (v.paused) v.play().catch(() => {});
     else v.pause();
   };
 
   return (
-    <div className="relative">
+    <div className="relative h-full">
       <video
         ref={ref}
         src={src}
@@ -33,9 +39,9 @@ const LoopVideo = ({ src, poster, label }) => {
         preload="metadata"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-        className="block aspect-video w-full rounded-lg object-cover"
+        className={`block h-full w-full object-cover ${className}`}
       />
-      <button type="button" onClick={toggle} className="btn-ghost absolute bottom-3 right-3 !min-h-[44px]">
+      <button type="button" onClick={toggle} className="btn-ghost absolute right-4 top-4 !min-h-[44px] active:scale-[0.97]">
         {playing ? "Pause video" : "Play video"}
       </button>
     </div>

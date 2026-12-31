@@ -1,146 +1,138 @@
 import { useEffect, useRef, useState } from "react";
-import StatusTag from "../StatusTag";
-import useReducedMotion from "./useReducedMotion";
+import PointCloudReveal from "../../demos/PointCloudReveal";
+import { evidence } from "../../data/evidence";
+import TryIt from "./TryIt";
 
-const RfpPanel = () => (
-  <div className="w-full">
-    <p className="font-mono text-sm text-accent">RFP #2025-42-B</p>
-    <ul className="mt-4">
-      {["Scope of work", "Mandatory requirements", "Deliverables", "Evaluation criteria", "Risks and constraints", "Clarifications required", "Strategic insights"].map((s) => (
-        <li key={s} className="border-t border-onNight/20 py-2.5 text-[15px]">{s}</li>
-      ))}
-    </ul>
-  </div>
-);
-
-const boxes = [
-  { x: 40, y: 92, w: 58, h: 118, label: "door" },
-  { x: 150, y: 70, w: 100, h: 66, label: "window" },
-  { x: 282, y: 150, w: 82, h: 70, label: "cabinet" },
-  { x: 116, y: 164, w: 22, h: 26, label: "switch" },
+// Invented sample text. Each marked sentence carries one extracted item.
+const items = [
+  { id: "doors", name: "Doors", n: 12, text: "Furnish and install twelve solid core wood doors with lever hardware on Level 2." },
+  { id: "windows", name: "Windows", n: 8, text: "Eight fixed aluminum windows shall be replaced along the east elevation." },
+  { id: "cabinets", name: "Cabinets", n: 6, text: "Provide six base cabinets with plastic laminate fronts in the break room." },
+  { id: "switches", name: "Switches", n: 14, text: "Electrical scope includes fourteen wall switches, mounted at accessible height." },
+  { id: "outlets", name: "Outlets", n: 22, text: "Install twenty-two duplex outlets as located on the power plan." },
+];
+const filler = [
+  "The building will remain occupied during the work.",
+  "Work hours are limited to weekdays.",
+  "All finishes require an approved submittal before ordering.",
+  "Debris must leave the site at the end of each shift.",
+  "Substitutions need written approval.",
 ];
 
-const corners = ({ x, y, w, h }, l = 9) =>
-  `M${x} ${y + l}V${y}H${x + l} M${x + w - l} ${y}H${x + w}V${y + l} M${x + w} ${y + h - l}V${y + h}H${x + w - l} M${x + l} ${y + h}H${x}V${y + h - l}`;
+const Reads = () => {
+  const [pinned, setPinned] = useState("windows");
+  const [hover, setHover] = useState(null);
+  const active = hover ?? pinned;
+  const bind = (id) => ({
+    onPointerEnter: (e) => e.pointerType === "mouse" && setHover(id),
+    onPointerLeave: () => setHover(null),
+    onFocus: () => setHover(id),
+    onBlur: () => setHover(null),
+    onClick: () => setPinned(id),
+  });
 
-const ScanPanel = () => {
-  const reduced = useReducedMotion();
   return (
-    <svg viewBox="0 0 400 280" role="img" aria-label="Drawing of a room outline with a scan line and boxes around a door, window, cabinet and switch" className="w-full">
-      <path d="M20 40H380V240H20Z M20 40L75 75H325L380 40 M75 75V205H325V75 M20 240L75 205 M380 240L325 205" fill="none" className="stroke-onNight/60" strokeWidth="1.5" strokeDasharray="2 5" />
-      {boxes.map((b) => (
-        <g key={b.label}>
-          <path d={corners(b)} fill="none" className="stroke-accent" strokeWidth="2.5" />
-          <text x={b.x} y={b.y - 6} className="fill-onNight font-mono text-[12px]">{b.label}</text>
-        </g>
-      ))}
-      <line x1="200" x2="200" y1="30" y2="250" className="stroke-accent2" strokeWidth="2">
-        {!reduced && <animate attributeName="x1" values="20;380;20" dur="6s" repeatCount="indefinite" />}
-        {!reduced && <animate attributeName="x2" values="20;380;20" dur="6s" repeatCount="indefinite" />}
-      </line>
-    </svg>
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+      <div className="order-2 border border-line bg-paper p-5 sm:p-10 lg:order-1 lg:-rotate-1">
+        <p className="font-mono text-sm text-stone">Sample RFP</p>
+        <p className="mt-4 text-[17px] leading-[2.2]">
+          {items.map((it, i) => (
+            <span key={it.id}>
+              <span className="text-stone">{filler[i]} </span>
+              <span
+                role="button"
+                tabIndex={0}
+                aria-pressed={pinned === it.id}
+                {...bind(it.id)}
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter" && e.key !== " ") return;
+                  e.preventDefault();
+                  setPinned(it.id);
+                }}
+                className={`cursor-pointer box-decoration-clone px-1 py-1 underline decoration-2 underline-offset-[6px] transition-colors duration-200 ${active === it.id ? "bg-ink text-paper decoration-transparent" : "decoration-accentText"}`}
+              >
+                {it.text}
+              </span>{" "}
+            </span>
+          ))}
+        </p>
+      </div>
+      <div className="order-1 lg:order-2 lg:self-center">
+        <ul className="grid grid-cols-2 gap-x-5 lg:grid-cols-1">
+          {items.map((it) => (
+            <li key={it.id}>
+              <button
+                type="button"
+                aria-pressed={pinned === it.id}
+                {...bind(it.id)}
+                className={`flex min-h-[48px] w-full items-baseline justify-between gap-3 border-b-2 text-left font-slab font-extrabold transition-all duration-200 active:scale-[0.97] ${active === it.id ? "border-ink text-ink lg:pl-4" : "border-line text-stone"}`}
+              >
+                <span className="text-xl lg:text-4xl">{it.name}</span>
+                <span className="text-3xl lg:text-6xl">{it.n}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-[13px] text-stone">Hover or tap an item to find its sentence. Sample text I wrote, not live model output.</p>
+      </div>
+    </div>
   );
 };
 
-const rows = [["Doors", 12, 12], ["Windows", 8, 7], ["Cabinets", 6, 6], ["Switches", 14, 16], ["Outlets", 22, 22]];
-
-const ComparePanel = () => (
-  <div className="w-full rounded-lg bg-paper p-4 text-ink">
-    <table className="w-full text-left text-[15px]">
-      <caption className="pb-2 text-left font-semibold">Cross-verification, room 214</caption>
-      <thead className="text-stone">
-        <tr className="border-b border-ink">
-          {["Item", "RFP", "Scan", "Status"].map((h) => <th key={h} scope="col" className="py-2 font-medium">{h}</th>)}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(([item, rfp, scan]) => (
-          <tr key={item} className="border-b border-line">
-            <th scope="row" className="py-2.5 font-normal">{item}</th>
-            <td className="font-mono">{rfp}</td>
-            <td className="font-mono">{scan}</td>
-            <td>
-              <StatusTag status={rfp === scan ? "match" : "gap"}>
-                {rfp === scan ? "match" : scan > rfp ? `+${scan - rfp}` : `−${rfp - scan}`}
-              </StatusTag>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-);
-
-const DecidePanel = () => (
-  <div className="w-full rounded-2xl border-[10px] border-onNight/20 bg-paper p-4 text-ink">
-    <p className="font-semibold">Level 2, room 214</p>
-    <ul className="mt-3 text-[15px]">
-      <li className="border-t border-line py-3">
-        <span className="font-semibold">RFI-014 sent: window count</span>
-        <span className="block text-stone">Mandatory requirements §3.2</span>
-      </li>
-      <li className="border-t border-line py-3">
-        <span className="font-semibold">Approved: 2 extra switches</span>
-        <span className="block text-stone">Clarifications required, Q7</span>
-      </li>
-    </ul>
-    <div aria-hidden="true" className="flex gap-2 text-sm font-semibold">
-      <span className="rounded-full bg-ink px-4 py-2 text-paper">Raise RFI</span>
-      <span className="rounded-full border border-ink px-4 py-2">Next room</span>
-    </div>
-  </div>
-);
-
-const steps = [
-  { title: "Read the RFP", text: "The analyzer reads every section of the RFP and organizes it into scope, requirements, deliverables, risks and clarifications.", Panel: RfpPanel },
-  { title: "Scan the room", text: "The helmet scans as you walk and builds a 3D model from the point cloud. Object detection marks doors, windows, cabinets and switches, each with a confidence score.", Panel: ScanPanel },
-  { title: "Compare", text: "What the scan found is checked against what the RFP calls for. Matches are confirmed, gaps are flagged, and each flag carries the clause behind it.", Panel: ComparePanel },
-  { title: "Decide", text: "The report lands on the tablet. Raise an RFI or approve the change on the spot, and the decision is logged.", Panel: DecidePanel },
+const chapters = [
+  {
+    id: "reads",
+    word: "reads",
+    line: `I built a self-hosted RAG pipeline on Llama 3, FAISS and bge-small. Across ${evidence.rfps.value} RFPs it cut review time ${evidence.reviewTime.value}.`,
+    body: <Reads />,
+  },
+  {
+    id: "sees",
+    word: "sees",
+    line: "I built the SLAM pipeline that rebuilds the room as a point cloud while you walk. Drag the line across.",
+    body: <PointCloudReveal className="mx-auto w-full max-w-[min(100%,110svh)]" />,
+  },
+  { id: "checks", word: "checks", line: "Counts from the scan sit next to counts from the contract. Change the scan and watch the RFI write itself.", body: <TryIt /> },
 ];
 
-const Frame = ({ children }) => (
-  <div className="flex min-h-[20rem] flex-col justify-center rounded-xl bg-night p-5 text-onNight sm:p-8">
-    {children}
-    <p className="mt-4 text-sm">Sample data</p>
-  </div>
-);
-
+// The three words stay pinned at the top and follow the chapter on screen
 const HowItWorks = () => {
   const [active, setActive] = useState(0);
   const refs = useRef([]);
-  const ActivePanel = steps[active].Panel;
 
   useEffect(() => {
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(Number(e.target.dataset.i))),
-      { rootMargin: "-50% 0px -50% 0px" }
+      { rootMargin: "-45% 0px -54% 0px" }
     );
     refs.current.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
 
   return (
-    <div className="mt-10 lg:grid lg:grid-cols-[2fr_3fr] lg:gap-16">
-      <ol>
-        {steps.map((s, i) => (
-          <li key={s.title} data-i={i} ref={(el) => (refs.current[i] = el)} className="py-8 lg:flex lg:min-h-[70vh] lg:flex-col lg:justify-center">
-            <div className={`border-l-4 border-ink pl-5 ${active === i ? "" : "lg:border-line"}`}>
-              <h3 className="font-slab text-2xl font-extrabold">
-                <span className="font-mono text-lg">{i + 1}. </span>{s.title}
-              </h3>
-              <p className="mt-3 max-w-[60ch] text-[17px] leading-relaxed text-stone">{s.text}</p>
-            </div>
-            <div className="mt-6 lg:hidden">
-              <Frame><s.Panel /></Frame>
-            </div>
-          </li>
-        ))}
-      </ol>
-      <div className="hidden lg:block">
-        <div className="sticky top-[12vh] flex h-[76vh] flex-col justify-center">
-          <Frame><ActivePanel /></Frame>
-        </div>
-      </div>
+    <div>
+      <nav aria-label="Chapters" className="sticky top-0 z-20 border-b border-line bg-paper px-5 sm:px-8 lg:px-12">
+        <ul className="flex justify-between gap-2 sm:justify-start sm:gap-10">
+          {chapters.map((c, i) => (
+            <li key={c.id}>
+              <button
+                type="button"
+                aria-current={active === i ? "step" : undefined}
+                onClick={() => refs.current[i].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
+                className={`min-h-[56px] border-b-4 font-slab text-xl font-extrabold transition-colors duration-200 active:scale-[0.97] sm:text-4xl lg:text-5xl ${active === i ? "border-accentText text-ink" : "border-transparent text-stone/50 hover:text-ink"}`}
+              >
+                It {c.word}.
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {chapters.map((c, i) => (
+        <section key={c.id} data-i={i} ref={(el) => (refs.current[i] = el)} aria-label={`It ${c.word}`} className="scroll-mt-14 px-5 py-14 sm:px-8 lg:flex lg:min-h-screen lg:flex-col lg:justify-center lg:px-12 lg:py-24">
+          <p className="mb-8 max-w-[52ch] text-xl font-semibold leading-snug sm:text-2xl">{c.line}</p>
+          {c.body}
+        </section>
+      ))}
     </div>
   );
 };

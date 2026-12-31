@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
 
-const DogClip = () => {
+const DogClip = ({ className = "" }) => {
   const video = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [autoPlay] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const toggle = () => (video.current.paused ? video.current.play() : video.current.pause());
   return (
-    <figure>
+    <div className="relative">
       <video
         ref={video}
         src="/media/dog.mp4"
@@ -20,12 +20,12 @@ const DogClip = () => {
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         aria-label="Animated clip of a woman typing on a laptop while a fluffy white dog rests beside the desk"
-        className="h-auto w-full rounded-lg"
+        className={`w-full object-cover ${className}`}
       />
-      <button type="button" onClick={toggle} className="mt-2 min-h-[44px] rounded-full border border-ink px-5 text-sm font-semibold">
+      <button type="button" onClick={toggle} className="absolute bottom-3 right-3 min-h-[44px] rounded-full bg-night/80 px-5 text-sm font-semibold text-onNight active:scale-[0.97]">
         {playing ? "Pause clip" : "Play clip"}
       </button>
-    </figure>
+    </div>
   );
 };
 
