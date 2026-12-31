@@ -7,7 +7,7 @@ const projects = [
     role: "AI developer and web designer, Angstrom",
     tags: ["ai", "design"],
     summary:
-      "A smart helmet and AI engine that reads the contract, scans the site in 3D, and checks what was built against what was asked for. I built the AI pipeline and designed and coded the website.",
+      "A smart helmet and AI engine that reads the contract, scans the room in 3D, and lists the doors, windows, AC vents and other fixtures it finds for inspection. I built the AI pipeline and designed and coded the website.",
     metrics: ["reviewTime", "rfps", "wins", "classes", "map", "slam"],
     image: { src: "/media/bb-photo-helmet-closeup.webp", w: 1042, h: 582, alt: "A person in a safety vest and a hard hat with a mounted sensor, using a tablet in a stairwell" },
     link: "https://brilliantbuilder.io",

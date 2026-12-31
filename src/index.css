@@ -1,5 +1,4 @@
-@import "@fontsource-variable/bitter";
-@import "@fontsource-variable/montserrat";
+@import "@fontsource-variable/hanken-grotesk";
 @import "@fontsource-variable/jetbrains-mono";
 
 @tailwind base;
@@ -7,131 +6,41 @@
 @tailwind utilities;
 
 @layer base {
+  /* data-tint on <html> washes the page in the colour of the project on screen */
+  :root { --page: rgb(var(--paper)); }
+  :root[data-tint] { --page: color-mix(in srgb, rgb(var(--paper)) 82%, var(--tint)); }
+  :root[data-tint="brilliant-builders"] { --tint: #6b6860; }
+  :root[data-tint="angstrom"] { --tint: #35b3b0; }
+  :root[data-tint="hr-chatbot"] { --tint: #5f7896; }
+  :root[data-tint="hearttrend"] { --tint: #d9647c; }
+  :root[data-tint="recommendation-system"] { --tint: #4f9fe6; }
   body {
-    @apply bg-paper font-sans text-ink antialiased;
+    @apply font-sans text-base text-ink antialiased;
+    background: var(--page);
+    transition: background-color 0.9s cubic-bezier(0.2, 0.7, 0.1, 1);
   }
-  h1, h2, h3 {
-    text-wrap: balance;
-  }
-  :focus-visible {
-    outline: 2px solid rgb(var(--accentText));
-    outline-offset: 4px;
-  }
+  h1, h2, h3 { text-wrap: pretty; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 2px; }
 }
 
 @layer components {
-  .text-gradient {
-    @apply bg-gradient-to-r from-accent to-accent2 bg-clip-text text-transparent;
+  /* Text link: the only kind of link and secondary button on the site */
+  .tl {
+    @apply inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center underline decoration-1 underline-offset-[5px] hover:decoration-2 active:opacity-55;
   }
   .btn-primary {
-    @apply inline-flex min-h-[48px] items-center justify-center rounded-full bg-gradient-to-r from-accent to-accent2 px-6 text-[15px] font-semibold text-onAccent transition hover:brightness-110;
+    @apply inline-flex min-h-[48px] items-center justify-center bg-ink px-6 text-base text-paper transition-opacity hover:opacity-85 active:opacity-70;
   }
-  .btn-ghost {
-    @apply inline-flex min-h-[48px] items-center justify-center rounded-full border border-onNight/40 bg-night/60 px-6 text-[15px] font-semibold text-onNight transition hover:border-onNight;
-  }
-  .det-label {
-    @apply absolute bottom-full left-0 mb-1.5 whitespace-nowrap rounded-[3px] bg-night/80 px-1.5 py-0.5 font-mono text-xs font-medium transition-colors;
+  .gutter { @apply px-5 sm:px-8 lg:px-12; }
+  /* A name inside a big sentence */
+  .name {
+    @apply text-ink underline decoration-ink/30 decoration-2 underline-offset-[0.14em] transition-colors duration-500 hover:decoration-ink active:opacity-55;
   }
 }
 
-/* Detection box: four corner brackets drawn with gradients, coloured by --det */
-.det {
-  --det: rgb(var(--accent));
-  --len: 14px;
-  position: absolute;
-  left: 0;
-  top: 0;
-  color: var(--det);
-  opacity: 0;
-  visibility: hidden;
-  background:
-    linear-gradient(var(--det) 0 0) 0 0 / var(--len) 2px,
-    linear-gradient(var(--det) 0 0) 0 0 / 2px var(--len),
-    linear-gradient(var(--det) 0 0) 100% 0 / var(--len) 2px,
-    linear-gradient(var(--det) 0 0) 100% 0 / 2px var(--len),
-    linear-gradient(var(--det) 0 0) 0 100% / var(--len) 2px,
-    linear-gradient(var(--det) 0 0) 0 100% / 2px var(--len),
-    linear-gradient(var(--det) 0 0) 100% 100% / var(--len) 2px,
-    linear-gradient(var(--det) 0 0) 100% 100% / 2px var(--len);
-  background-repeat: no-repeat;
-}
-.det[data-on="true"] {
-  opacity: 1;
-  visibility: visible;
-  animation: lock 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
-}
-.det:hover,
-.det:focus-visible {
-  --len: 26px;
-}
-.det:hover .det-label,
-.det:focus-visible .det-label {
-  background: var(--det);
-  color: rgb(var(--night));
-}
-.det[data-flip="true"] .det-label {
-  left: auto;
-  right: 0;
-}
-@keyframes lock {
-  from { opacity: 0; scale: 1.35; }
-  60% { opacity: 1; scale: 0.97; }
-  to { scale: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .det[data-on="true"] { animation: none; }
-}
-
-/* Brackets that follow the pointer from target to target (interaction/Snap.jsx) */
-.snap {
-  --len: 11px;
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0;
-  color: rgb(var(--accentText));
-  transition: opacity 0.15s;
-  background:
-    linear-gradient(currentColor 0 0) 0 0 / var(--len) 2px,
-    linear-gradient(currentColor 0 0) 0 0 / 2px var(--len),
-    linear-gradient(currentColor 0 0) 100% 0 / var(--len) 2px,
-    linear-gradient(currentColor 0 0) 100% 0 / 2px var(--len),
-    linear-gradient(currentColor 0 0) 0 100% / var(--len) 2px,
-    linear-gradient(currentColor 0 0) 0 100% / 2px var(--len),
-    linear-gradient(currentColor 0 0) 100% 100% / var(--len) 2px,
-    linear-gradient(currentColor 0 0) 100% 100% / 2px var(--len);
-  background-repeat: no-repeat;
-}
-.snap[data-on="true"] { opacity: 1; }
-.snap-label {
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  margin-bottom: 5px;
-  white-space: nowrap;
-  border-radius: 3px;
-  background: rgb(var(--ink));
-  color: rgb(var(--paper));
-  padding: 2px 6px;
-  font: 500 12px "JetBrains Mono Variable", monospace;
-}
-.snap-label:empty { display: none; }
-
-/* A new page is scanned in from the top */
-.scan-in { animation: scan-in 0.55s cubic-bezier(0.3, 0.7, 0.2, 1) backwards; }
-.scan-line {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 40;
-  height: 2px;
-  pointer-events: none;
-  background: rgb(var(--accentText));
-  animation: scan-line 0.55s cubic-bezier(0.3, 0.7, 0.2, 1) both;
-}
-@keyframes scan-in { from { clip-path: inset(0 0 calc(100% - 4px) 0); } to { clip-path: inset(0 0 calc(100% - 100vh) 0); } }
-@keyframes scan-line { from { transform: translateY(0); } 95% { opacity: 1; } to { transform: translateY(100vh); opacity: 0; } }
+/* Images uncover slowly from below, once. Pair with interaction/useInView */
+.reveal { clip-path: inset(100% 0 0 0); transition: clip-path 1.3s cubic-bezier(0.2, 0.7, 0.1, 1); }
+.reveal[data-seen="true"] { clip-path: inset(0); }
 
 /* Theme change opens as a circle from the switcher */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
@@ -139,6 +48,12 @@
 @keyframes theme-open { from { clip-path: circle(0 at var(--tx) var(--ty)); } to { clip-path: circle(150vmax at var(--tx) var(--ty)); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .scan-in, .scan-line, ::view-transition-new(root) { animation: none; }
-  .scan-line { display: none; }
+  .reveal { clip-path: none; transition: none; }
+  body { transition: none; }
+  ::view-transition-new(root) { animation: none; }
 }
+
+/* Page change: a plain fade */
+.page-in { animation: page-in 0.25s ease; }
+@keyframes page-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .page-in { animation: none; } }

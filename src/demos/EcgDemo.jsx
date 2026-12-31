@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import useInView from "../interaction/useInView";
+import { Slider } from "../components/study/Study";
 import { rand, WAVES } from "./code/ecgSynth";
 
 const FS = 200; // samples per second
@@ -66,16 +67,6 @@ const stats = (times) => {
   return { bpm: 60000 / mean, hrv: Math.sqrt(diff.reduce((a, b) => a + b, 0) / diff.length) };
 };
 
-const Slider = ({ label, shown, ...props }) => (
-  <label className="block">
-    <span className="flex justify-between gap-3 text-[15px]">
-      <span>{label}</span>
-      <span className="font-mono text-accent">{shown}</span>
-    </span>
-    <input type="range" className="h-11 w-full accent-accent" {...props} />
-  </label>
-);
-
 const EcgDemo = () => {
   const [bpm, setBpm] = useState(68);
   const [noise, setNoise] = useState(0.1);
@@ -130,8 +121,7 @@ const EcgDemo = () => {
       const y = (v) => h * 0.7 - v * h * 0.45;
       g.strokeStyle = col("--onNight", 0.1);
       g.lineWidth = 1;
-      for (let gx = 0; gx <= w; gx += w / 30) g.strokeRect(gx, 0, 0, h);
-      for (let gy = 0; gy <= h; gy += w / 30) g.strokeRect(0, gy, w, 0);
+      for (let gy = h / 6; gy < h; gy += h / 6) g.strokeRect(0, gy, w, 0);
       g.strokeStyle = col("--onNight");
       g.lineWidth = 1.6;
       g.lineJoin = "round";
@@ -140,22 +130,18 @@ const EcgDemo = () => {
       g.stroke();
       g.font = "12px 'JetBrains Mono Variable', monospace";
       g.textAlign = "center";
+      g.font = "14px 'JetBrains Mono Variable', monospace";
+      g.textAlign = "center";
       found.peaks.forEach((i, n) => {
         if (i < from) return;
         const ok = found.hits[n];
-        g.strokeStyle = g.fillStyle = col(ok ? "--accent" : "--design");
-        g.lineWidth = 2;
-        const [l, r, t, b] = [x(i) - 10, x(i) + 10, y(buf[i]) - 10, y(buf[i]) + 18];
-        for (const [cx, cy, dx, dy] of [[l, t, 1, 1], [r, t, -1, 1], [l, b, 1, -1], [r, b, -1, -1]]) {
-          g.beginPath();
-          g.moveTo(cx + dx * 6, cy);
-          g.lineTo(cx, cy);
-          g.lineTo(cx, cy + dy * 6);
-          g.stroke();
-        }
-        if (!ok) g.fillText("false", x(i), t - 5);
+        g.fillStyle = col(ok ? "--accentText" : "--onNight");
+        g.beginPath();
+        g.arc(x(i), y(buf[i]), 4.5, 0, 7);
+        g.fill();
+        if (!ok) g.fillText("false", x(i), y(buf[i]) - 12);
       });
-      g.fillStyle = col("--design");
+      g.fillStyle = col("--accentText");
       for (const i of found.missed) if (i >= from) g.fillText("missed", x(i), h - 8);
     };
     const tick = (now) => {
@@ -184,44 +170,37 @@ const EcgDemo = () => {
 
   return (
     <div ref={ref}>
-      <canvas
-        ref={canvas}
-        className="block h-64 w-full sm:h-80 lg:h-96"
-        role="img"
-        aria-label="Synthetic ECG trace with brackets on each detected heartbeat"
-      />
-      <div className="px-5 sm:px-8 lg:px-12">
-        <p className="mt-2 flex flex-wrap items-center justify-between gap-3 text-[15px] text-onNight/80">
+      <div className="bg-night py-6">
+        <canvas ref={canvas} className="block h-64 w-full sm:h-80 lg:h-[26rem]" role="img" aria-label="Synthetic ECG trace with a dot on each detected heartbeat" />
+      </div>
+      <div className="gutter">
+        <p className="mt-2 flex flex-wrap items-center justify-between gap-x-6 text-label text-stone">
           <span>Synthetic signal. The detector reading it is real and runs in your browser.</span>
-          <button type="button" className="btn-ghost active:scale-[0.97]" onClick={() => setPaused(!paused)}>
+          <button type="button" className="tl text-base text-ink" onClick={() => setPaused(!paused)}>
             {paused ? "Play" : "Pause"}
           </button>
         </p>
-        <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
+          <div>
+            {res && (
+              <>
+                <p className="text-big text-stone">
+                  It measures <span className="tabular-nums text-ink" data-testid="bpm">{Math.round(res.bpm)}</span> beats a minute. The real rate is{" "}
+                  <span className="tabular-nums">{Math.round(res.real.bpm)}</span>.
+                </p>
+                <p className="mt-6 max-w-[62ch]" data-testid="counts">
+                  HRV (RMSSD) measures {Math.round(res.hrv)} ms against {Math.round(res.real.hrv)} ms actual. Over 20 seconds the detector missed{" "}
+                  <strong className={`font-semibold ${res.missed ? "text-accentText" : ""}`}>{res.missed}</strong> of {res.total} beats and invented{" "}
+                  <strong className={`font-semibold ${res.falsy ? "text-accentText" : ""}`}>{res.falsy}</strong>. Add noise and watch both.
+                </p>
+              </>
+            )}
+          </div>
           <div>
             <Slider label="Heart rate" shown={`${bpm} bpm`} min="45" max="150" value={bpm} onChange={(e) => setBpm(+e.target.value)} />
             <Slider label="Noise" shown={`${Math.round(noise * 100)}%`} min="0" max="1" step="0.05" value={noise} onChange={(e) => setNoise(+e.target.value)} />
             <Slider label="Detection threshold" shown={k.toFixed(2)} min="0.05" max="1.2" step="0.05" value={k} onChange={(e) => setK(+e.target.value)} />
           </div>
-          {res && (
-            <div>
-              <p className="flex flex-wrap items-end gap-x-4">
-                <span className="font-slab text-[clamp(5rem,14vw,11rem)] font-extrabold leading-[0.85] tabular-nums text-accent" data-testid="bpm">
-                  {Math.round(res.bpm)}
-                </span>
-                <span className="pb-2 text-lg">
-                  beats per minute measured
-                  <br />
-                  <span className="text-onNight/80">{Math.round(res.real.bpm)} actual</span>
-                </span>
-              </p>
-              <p className="mt-4 max-w-prose text-lg" data-testid="counts">
-                HRV (RMSSD) measures {Math.round(res.hrv)} ms against {Math.round(res.real.hrv)} ms actual. Over 20 seconds the detector
-                missed <strong className={res.missed ? "text-design" : ""}>{res.missed}</strong> of {res.total} beats and invented{" "}
-                <strong className={res.falsy ? "text-design" : ""}>{res.falsy}</strong>. Add noise and watch both.
-              </p>
-            </div>
-          )}
         </div>
       </div>
     </div>
@@ -258,27 +237,18 @@ export const AnomalyStrip = () => {
   const flagged = days.map((v, d) => ({ v, d, z: z[d] })).filter((p) => Math.abs(p.z) >= t);
 
   return (
-    <div>
-      <p className="max-w-3xl font-slab text-3xl font-extrabold leading-tight sm:text-5xl" aria-live="polite">
-        At {t.toFixed(1)} standard deviations, <span className="text-accentText" data-testid="flagged">{flagged.length}</span> days of the year stand out.
-      </p>
-      <svg viewBox="0 0 364 100" preserveAspectRatio="none" className="mt-8 h-56 w-full overflow-visible sm:h-72" role="img" aria-label="Simulated daily resting heart rate for one year with unusual days marked">
-        {flagged.map((p) => (
-          <line key={p.d} x1={p.d} x2={p.d} y1="0" y2="100" className="stroke-accentText/25" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-        ))}
+    <div className="gutter">
+      <h2 className="max-w-[17em] text-big text-stone" aria-live="polite">
+        At {t.toFixed(1)} standard deviations, <span className="text-ink"><span data-testid="flagged">{flagged.length}</span> days of the year</span> stand out.
+      </h2>
+      <svg viewBox="0 0 364 100" preserveAspectRatio="none" className="mt-16 h-64 w-full overflow-visible sm:h-96" role="img" aria-label="Simulated daily resting heart rate for one year with unusual days marked">
         <polyline points={days.map((v, d) => `${d},${y(v)}`).join(" ")} fill="none" className="stroke-ink" strokeWidth="1.25" vectorEffect="non-scaling-stroke" />
         {flagged.map((p) => (
           <path key={p.d} d={`M${p.d} ${y(p.v)}h.001`} className="stroke-accentText" strokeWidth="10" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         ))}
       </svg>
-      <label className="mt-6 block max-w-xl">
-        <span className="flex justify-between text-[15px]">
-          <span>Flag a day when its z-score passes</span>
-          <span className="font-mono text-accentText">{t.toFixed(1)}</span>
-        </span>
-        <input type="range" min="1" max="4" step="0.1" value={t} onChange={(e) => setT(+e.target.value)} className="h-11 w-full accent-accentText" />
-      </label>
-      <p className="mt-2 max-w-prose text-[15px] text-stone">
+      <Slider className="mt-8 max-w-xl" label="Flag a day when its z-score passes" shown={t.toFixed(1)} min="1" max="4" step="0.1" value={t} onChange={(e) => setT(+e.target.value)} />
+      <p className="mt-2 max-w-[62ch] text-label text-stone">
         Simulated year of resting heart rate, with a few bad weeks planted in it. Each day is compared with the 30 days before it.
       </p>
     </div>

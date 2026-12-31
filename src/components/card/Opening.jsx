@@ -1,36 +1,25 @@
-import { useEffect, useState } from "react";
 import detections from "../../data/detections.json";
+import useInView from "../../interaction/useInView";
 
-const found = detections["disha-1"].found;
-const pct = (v) => `${Math.min(Math.max(v, 0), 1) * 100}%`;
+const dog = detections["disha-1"].found[1].score;
 
-const Opening = () => {
-  const [locked, setLocked] = useState(0);
-  useEffect(() => {
-    const ids = found.map((_, i) => setTimeout(() => setLocked(i + 1), 500 + i * 700));
-    return () => ids.forEach(clearTimeout);
-  }, []);
+const Opening = ({ links }) => {
+  const [ref, seen] = useInView({ once: true, threshold: 0.05 });
   return (
-    <header className="relative px-5 pb-10 pt-10 sm:px-8 lg:grid lg:grid-cols-12 lg:px-12">
-      <figure className="relative ml-auto w-[88%] max-w-md lg:col-start-7 lg:col-span-5 lg:row-start-1 lg:w-full lg:max-w-[34rem]">
-        <div className="relative">
-          <img src="/media/disha-1.webp" alt="Disha holding a fluffy white dog" width="900" height="1601" className="h-auto w-full" />
-          {found.map(({ label, score, box: [x1, y1, x2, y2] }, i) => (
-            <div key={label} tabIndex={0} className="det" data-on={locked > i} data-flip={label === "person"} style={{ left: pct(x1), top: pct(y1), width: `calc(${pct(x2)} - ${pct(x1)})`, height: `calc(${pct(y2)} - ${pct(y1)})` }}>
-              <span className={`det-label text-onNight ${label === "person" ? "!bottom-auto !top-2 !right-2" : ""}`}>{label} {score.toFixed(2)}</span>
-            </div>
-          ))}
-        </div>
-        <figcaption className="mt-36 max-w-xs lg:mt-3 text-[17px] leading-snug">
-          The model is only {Math.round(found[1].score * 100)}% sure about the dog. I am 100% sure.
-          <span className="mt-1 block text-sm text-stone">Boxes are real yolos-tiny output, computed in advance.</span>
+    <header className="grid items-end gap-10 pt-10 lg:grid-cols-2 lg:gap-12 lg:pr-12 lg:pt-16">
+      <figure ref={ref}>
+        <img src="/media/disha-1.webp" alt="Disha holding a fluffy white dog" width="900" height="1601" data-seen={seen} className="reveal aspect-[4/5] w-full object-cover object-[50%_35%] lg:aspect-[14/15] lg:object-[50%_25%]" />
+        <figcaption className="gutter mt-3 text-stone">
+          A vision model (yolos-tiny, run in advance) is only {Math.round(dog * 100)}% sure about the dog. I am 100% sure.
         </figcaption>
       </figure>
-      <div className="pointer-events-none relative z-10 -mt-[18.5rem] lg:col-start-1 lg:col-span-7 lg:row-start-1 lg:mt-0 lg:self-center">
-        <h1 className="font-slab text-[clamp(3.25rem,9vw,9rem)] font-extrabold leading-[0.95] tracking-tight [text-shadow:0_0_24px_rgb(var(--paper)),0_0_6px_rgb(var(--paper))]">
-          AI engineer who designs.
+      <div className="gutter lg:!px-0 lg:pb-16">
+        <h1 className="text-big text-stone">
+          I am <span className="text-ink">Disha Shetiya</span>, an AI engineer who designs, in Chicago.
         </h1>
-        <p className="mt-5 inline-block bg-paper py-1 pr-3 text-lg font-semibold">Disha Shetiya, Chicago. This is my model card.</p>
+        <p className="mt-8 max-w-[62ch]">I build LLM and RAG systems, evaluate them, and design the interfaces people use them through.</p>
+        <p className="mt-4 max-w-[62ch]">Since July 2025 I have been an AI Developer at Angstrom.</p>
+        {links}
       </div>
     </header>
   );

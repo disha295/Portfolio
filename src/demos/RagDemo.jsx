@@ -85,76 +85,71 @@ const RagDemo = ({ className = "" }) => {
   };
 
   return (
-    <section aria-labelledby="rag-title" className={`bg-night px-5 py-16 text-onNight sm:px-8 lg:px-12 lg:py-24 ${className}`}>
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,9fr)] lg:gap-14">
-        <div>
-          <h2 id="rag-title" className="font-slab text-[clamp(2.5rem,5vw,4.75rem)] font-extrabold leading-[0.95]">
-            Ask my work a question.
-          </h2>
-          <p className="mt-4 max-w-sm text-[15px] text-onNight/80">
-            Real embeddings (bge-small), compared live in your browser. Answers are quotes, not generated.
-          </p>
-          <ul className="mt-8">
-            {presets.map((p) => {
-              const on = q === p || (p === HARD && q === REWORDED);
-              return (
-                <li key={p}>
-                  <button
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => ask(p)}
-                    className={`min-h-[44px] w-full border-l-2 py-2 pl-4 text-left text-[17px] leading-snug transition-all active:scale-[0.97] ${on ? "border-accent text-accent" : "border-onNight/25 hover:border-onNight hover:pl-6"}`}
-                  >
-                    {p}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+    <section aria-labelledby="rag-title" className={`gutter py-16 lg:py-20 ${className}`}>
+      <h2 id="rag-title" className="max-w-[22ch] text-big text-stone">
+        Ask <span className="text-ink">my work</span> a question.
+      </h2>
+      <p className="mt-8 max-w-[62ch]">Real embeddings (bge-small), compared live in your browser. Answers are quotes, not generated.</p>
 
-        <div ref={out} className="min-w-0 scroll-mt-20">
-          <p className="min-h-[4rem] font-slab text-2xl font-extrabold leading-tight sm:text-3xl" aria-live="polite">
-            {typed || <span className="text-onNight/60">Pick a question. Watch what it finds.</span>}
+      <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+        <ul className="self-start">
+          {presets.map((p) => {
+            const on = q === p || (p === HARD && q === REWORDED);
+            return (
+              <li key={p}>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => ask(p)}
+                  className="min-h-[44px] w-full py-2 text-left text-stone underline-offset-[6px] transition-colors hover:text-ink active:opacity-55 aria-pressed:text-ink aria-pressed:underline"
+                >
+                  {p}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div ref={out} className="min-w-0 scroll-mt-8">
+          <p className="min-h-[5.75rem] max-w-[24ch] text-big" aria-live="polite">
+            {typed || <span className="text-stone">Pick a question. Watch what it finds.</span>}
           </p>
 
-          <div className="mt-4 flex justify-between font-mono text-xs text-onNight/80">
+          <div className="mt-8 flex justify-between text-label text-stone">
             <span>closer to the question</span>
             <span>further away</span>
           </div>
-          <div
-            ref={field}
-            data-snap="drag me"
-            onPointerDown={drag}
-            onPointerMove={drag}
-            className="relative mx-3.5 mt-2 h-56 cursor-ew-resize touch-pan-y select-none sm:h-64"
-            aria-hidden="true"
-          >
-            <div className="absolute inset-y-0 left-0 bg-accent/10 transition-[width] duration-150" style={{ width: left(bar) }} />
-            <div className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-accent transition-[left] duration-150" style={{ left: left(bar) }} />
-            {evidence.ids.map((id) => {
-              const lock = top.findIndex((r) => r.id === id);
-              const at = spread[id];
-              return (
-                <span
-                  key={id}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 transition-[left,opacity] duration-700 ease-out motion-reduce:transition-none"
-                  style={{ left: q ? left(score[id]) : `${at.x * 100}%`, top: `${at.y}%`, opacity: q ? (score[id] >= bar ? 1 : 0.4) : 0.45 }}
-                >
-                  <span className={`block rounded-full transition-all duration-200 ${lock > -1 ? "h-3 w-3 bg-accent" : "h-2 w-2 bg-onNight"}`} />
-                  {lock > -1 && (
-                    <span className="det text-accent" data-on="true" style={{ "--len": "7px", left: -7, top: -7, width: 26, height: 26 }}>
-                      <span className="absolute left-full top-1/2 ml-1 -translate-y-1/2 font-mono text-xs">{lock + 1}</span>
-                    </span>
-                  )}
-                </span>
-              );
-            })}
+          <div className="mt-2 bg-night px-3.5">
+            <div
+              ref={field}
+              data-snap="drag me"
+              onPointerDown={drag}
+              onPointerMove={drag}
+              className="relative h-56 cursor-ew-resize touch-pan-y select-none sm:h-64"
+              aria-hidden="true"
+            >
+              <div className="absolute inset-y-0 left-0 bg-accent/10 transition-[width] duration-150 motion-reduce:transition-none" style={{ width: left(bar) }} />
+              <div className="absolute inset-y-0 w-px -translate-x-1/2 bg-accent transition-[left] duration-150 motion-reduce:transition-none" style={{ left: left(bar) }} />
+              {evidence.ids.map((id) => {
+                const lock = top.findIndex((r) => r.id === id);
+                const at = spread[id];
+                return (
+                  <span
+                    key={id}
+                    className="absolute -translate-x-1/2 -translate-y-1/2 transition-[left,opacity] duration-700 ease-out motion-reduce:transition-none"
+                    style={{ left: q ? left(score[id]) : `${at.x * 100}%`, top: `${at.y}%`, opacity: q ? (score[id] >= bar ? 1 : 0.4) : 0.45 }}
+                  >
+                    <span className={`block rounded-full transition-all duration-200 ${lock > -1 ? "h-3 w-3 bg-accent outline outline-1 outline-offset-4 outline-accent" : "h-2 w-2 bg-onNight"}`} />
+                    {lock > -1 && <span className="absolute left-full top-1/2 ml-2.5 -translate-y-1/2 font-mono text-label text-onNight">{lock + 1}</span>}
+                  </span>
+                );
+              })}
+            </div>
           </div>
-          <label className="mt-2 block">
-            <span className="flex justify-between text-[15px]">
+          <label className="mt-3 block">
+            <span className="flex justify-between gap-4 text-label">
               <span>Only answer above this similarity</span>
-              <span className="font-mono text-accent">{bar.toFixed(2)}</span>
+              <span className="font-mono">{bar.toFixed(2)}</span>
             </span>
             <input
               type="range"
@@ -164,22 +159,22 @@ const RagDemo = ({ className = "" }) => {
               step="0.01"
               value={bar}
               onChange={(e) => setBar(+e.target.value)}
-              className="h-11 w-full accent-accent"
+              className="h-11 w-full accent-accentText"
             />
           </label>
 
-          <div className="mt-4 min-h-[15rem] border-t border-onNight/20 pt-6" aria-live="polite">
-            {stage === 1 && <p className="font-mono text-sm text-onNight/80">Comparing with {evidence.ids.length} pieces of evidence…</p>}
+          <div className="mt-8 min-h-[15rem]" aria-live="polite">
+            {stage === 1 && <p className="text-stone">Comparing with {evidence.ids.length} pieces of evidence…</p>}
             {stage === 2 && hits.length === 0 && (
               <>
-                <p className="font-slab text-2xl font-extrabold sm:text-3xl">I don&rsquo;t have evidence for that, so I won&rsquo;t answer.</p>
-                <p className="mt-3 font-mono text-sm text-onNight/80">
+                <p className="max-w-[62ch] font-semibold">I don&rsquo;t have evidence for that, so I won&rsquo;t answer.</p>
+                <p className="mt-2 text-stone">
                   Best match scored {ranked[0].s.toFixed(2)}, below {bar.toFixed(2)}.
                 </p>
                 {q === HARD && (
-                  <div className="mt-5">
-                    <p className="max-w-prose">I have done this work. The question just uses different words than my evidence does.</p>
-                    <button type="button" onClick={reword} className="btn-primary mt-3 active:scale-[0.97]">
+                  <div className="mt-6">
+                    <p className="max-w-[62ch]">I have done this work. The question just uses different words than my evidence does.</p>
+                    <button type="button" onClick={reword} className="btn-primary mt-4">
                       Reword the question
                     </button>
                   </div>
@@ -189,17 +184,17 @@ const RagDemo = ({ className = "" }) => {
             {stage === 2 && hits.length > 0 && (
               <>
                 {weak && (
-                  <p className="mb-4 max-w-prose border-l-4 border-design pl-4 text-design">
+                  <p className="mb-6 max-w-[62ch] text-design">
                     You lowered the bar, so it answers from weak evidence. This is how chatbots make things up.
                   </p>
                 )}
-                <ul className="space-y-5">
+                <ul className="space-y-6">
                   {quoted.map((r) => (
                     <li key={r.id}>
-                      <blockquote className="max-w-prose text-lg leading-relaxed sm:text-xl">&ldquo;{byId[r.id].text}&rdquo;</blockquote>
-                      <p className="mt-1 flex flex-wrap items-center gap-x-4 font-mono text-sm">
-                        <span className={r.s < BAR ? "text-design" : "text-accent"}>{r.s.toFixed(2)}</span>
-                        <Link to={byId[r.id].to} className="inline-flex min-h-[44px] items-center underline underline-offset-4">
+                      <blockquote className="max-w-[62ch]">&ldquo;{byId[r.id].text}&rdquo;</blockquote>
+                      <p className="flex flex-wrap items-center gap-x-4">
+                        <span className={`font-mono text-label ${r.s < BAR ? "text-design" : "text-stone"}`}>{r.s.toFixed(2)}</span>
+                        <Link to={byId[r.id].to} className="tl">
                           {byId[r.id].project}
                         </Link>
                       </p>
@@ -207,7 +202,7 @@ const RagDemo = ({ className = "" }) => {
                   ))}
                 </ul>
                 {top.length > quoted.length && (
-                  <p className="mt-3 max-w-prose text-[15px] text-onNight/80">
+                  <p className="mt-4 max-w-[62ch] text-stone">
                     Also retrieved:{" "}
                     {top.slice(quoted.length).map((r) => `${byId[r.id].text} (${r.s.toFixed(2)})`).join(" ")}
                   </p>

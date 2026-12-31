@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import useReducedMotion from "./useReducedMotion";
 
-// Muted looping clip with a pause button. Pauses offscreen, and stays paused under reduced motion.
+// Muted looping clip with a pause link under it. Pauses offscreen, and stays paused under reduced motion.
 const LoopVideo = ({ src, poster, label, className = "" }) => {
   const ref = useRef(null);
   const [playing, setPlaying] = useState(false);
@@ -27,7 +27,7 @@ const LoopVideo = ({ src, poster, label, className = "" }) => {
   };
 
   return (
-    <div className="relative h-full">
+    <div>
       <video
         ref={ref}
         src={src}
@@ -39,11 +39,11 @@ const LoopVideo = ({ src, poster, label, className = "" }) => {
         preload="metadata"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-        className={`block h-full w-full object-cover ${className}`}
+        className={`block w-full object-cover ${className}`}
       />
-      <button type="button" onClick={toggle} className="btn-ghost absolute right-4 top-4 !min-h-[44px] active:scale-[0.97]">
-        {playing ? "Pause video" : "Play video"}
-      </button>
+      <p className="gutter flex justify-end">
+        <button type="button" onClick={toggle} className="tl">{playing ? "Pause video" : "Play video"}</button>
+      </p>
     </div>
   );
 };

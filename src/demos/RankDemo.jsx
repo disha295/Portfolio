@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { cosine, needs, products } from "../interaction/vectors";
+import { choice } from "../components/study/Study";
 
 // products.json and sales.json from the repo
 const ITEMS = [
@@ -41,23 +42,17 @@ const RankDemo = () => {
   }, [order]);
 
   return (
-    <div>
-      <div className="flex flex-wrap gap-x-7 gap-y-1" role="group" aria-label="What the shopper asks for">
+    <div className="gutter">
+      <div className="flex flex-wrap gap-x-7" role="group" aria-label="What the shopper asks for">
         {needs.text.map((t, i) => (
-          <button
-            key={t}
-            type="button"
-            aria-pressed={need === i}
-            onClick={() => setNeed(i)}
-            className={`min-h-[44px] border-b-2 text-lg transition-colors active:scale-[0.97] ${need === i ? "border-accent text-accent" : "border-transparent hover:border-onNight"}`}
-          >
+          <button key={t} type="button" aria-pressed={need === i} onClick={() => setNeed(i)} className={choice(need === i)}>
             {t}
           </button>
         ))}
       </div>
 
       <label className="mt-8 block">
-        <span className="flex justify-between gap-4 font-slab text-xl font-extrabold sm:text-3xl">
+        <span className="flex justify-between gap-4 text-label">
           <span>Closest meaning</span>
           <span className="text-right">Most sold</span>
         </span>
@@ -70,47 +65,47 @@ const RankDemo = () => {
           onChange={(e) => setMix(+e.target.value)}
           aria-label="Ranking blend, from closest meaning to most sold"
           aria-valuetext={`${Math.round(mix * 100)}% sales`}
-          className="h-12 w-full accent-accent"
+          className="h-11 w-full cursor-pointer accent-accentText"
         />
       </label>
-      <p className="font-mono text-sm text-onNight/80">
+      <p className="text-label text-stone">
         ranked by {Math.round((1 - mix) * 100)}% meaning, {Math.round(mix * 100)}% sales
       </p>
 
-      <ol className="relative mt-8">
+      <ol className="relative mt-10">
         {list.map((r, i) => (
           <li
             key={r.name}
             ref={(el) => (el ? rows.current.set(r.name, el) : rows.current.delete(r.name))}
-            className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 border-t border-onNight/20 py-4 sm:grid-cols-[5rem_minmax(0,1fr)_15rem] sm:gap-x-6"
+            className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 border-t border-line py-5 lg:grid-cols-[3rem_minmax(0,2fr)_minmax(0,1fr)] lg:gap-x-8"
           >
-            <span className={`font-slab font-extrabold leading-none ${i ? "text-3xl text-onNight/60 sm:text-5xl" : "text-5xl text-accent sm:text-7xl"}`}>{i + 1}</span>
-            <div>
-              <h3 className={`font-slab font-extrabold ${i ? "text-xl" : "text-2xl sm:text-4xl"}`}>{r.name}</h3>
-              <p className="text-[15px] text-onNight/80">
-                {r.about} <span className="text-onNight/60">{r.effects}.</span>
+            <span className={i ? "text-stone" : "font-semibold text-accentText"}>{i + 1}</span>
+            <div className="max-w-[62ch]">
+              <p className={i ? "" : "font-semibold"}>{r.name}</p>
+              <p className="text-stone">
+                {r.about} {r.effects}.
               </p>
             </div>
-            <div className="col-start-2 mt-2 font-mono text-sm sm:col-start-3 sm:mt-1">
-              <div className="h-1.5 bg-onNight/15">
-                <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${8 + r.score * 92}%` }} />
+            <div className="col-start-2 mt-2 text-label text-stone lg:col-start-3 lg:mt-2">
+              <div className="h-0.5 bg-line">
+                <div className="h-full bg-accentText transition-[width] duration-300" style={{ width: `${8 + r.score * 92}%` }} />
               </div>
-              <p className="mt-2">
-                similarity {r.sim.toFixed(3)} · sold {r.sold}
+              <p className="mt-2 tabular-nums">
+                similarity {r.sim.toFixed(3)}, sold {r.sold}
               </p>
             </div>
           </li>
         ))}
       </ol>
 
-      <p className="mt-4 max-w-prose text-lg" role="status">
+      <p className="mt-6 max-w-[62ch]" role="status">
         {list[0].name === closest[0].name
           ? `${list[0].name} is both the closest match and on top.`
           : `Closest match is ${closest[0].name}, but ${list[0].name} is on top.`}
         {closest[0].sim - closest[1].sim < 0.02 &&
           ` Only ${(closest[0].sim - closest[1].sim).toFixed(3)} separates the two closest, which is why a recommender needs an evaluation set.`}
       </p>
-      <p className="mt-2 max-w-prose text-[15px] text-onNight/70">
+      <p className="mt-3 max-w-[62ch] text-label text-stone">
         Five products and unit sales from the project&rsquo;s sample data. Similarity here is bge-small in your browser; the project used all-MiniLM-L6-v2.
       </p>
     </div>

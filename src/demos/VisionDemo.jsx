@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import detections from "../data/detections.json";
 import useInView from "../interaction/useInView";
 import useReducedMotion from "../components/study/useReducedMotion";
+import { Slider, choice } from "../components/study/Study";
 
 const canUpload = !import.meta.env.VITE_REVIEW;
 
@@ -12,7 +13,7 @@ const photos = [
     name: "Scanner",
     alt: "A person in a safety vest next to a scanner on a tripod in an office corridor",
     head: "An off-the-shelf model is 87% sure this is a parking meter.",
-    text: "It is a laser scanner. That is why building sites need their own detector, and why I led model selection for one with 54 construction classes.",
+    text: "It is a laser scanner. That is why building sites need their own detector, and why I led model selection for one.",
     wrong: { "parking meter": "This is a laser scanner." },
   },
   {
@@ -166,16 +167,28 @@ const VisionDemo = () => {
   });
 
   return (
-    <div ref={root} {...drop} className="bg-night px-5 py-8 text-onNight sm:px-8 lg:px-12 lg:py-12">
-      <div className={`grid gap-8 ${lowRes ? "lg:grid-cols-[minmax(0,700px)_minmax(17rem,1fr)]" : "lg:grid-cols-[minmax(0,1fr)_minmax(17rem,24rem)]"} lg:gap-12`}>
-        <div className="min-w-0">
+    <div ref={root} {...drop} className="gutter mt-14">
+      <ul className="mb-4 flex flex-wrap gap-x-6" aria-label="Choose a photo">
+        {[...photos, ...(mine ? [mine] : [])].map((p, i) => {
+          const key = i < photos.length ? i : "mine";
+          return (
+            <li key={key}>
+              <button type="button" onClick={() => choose(key)} aria-pressed={pick === key} className={choice(pick === key)}>
+                {p.name}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+        <div className="-mx-5 min-w-0 sm:mx-0">
           <div
-            className={`relative mx-auto lg:mx-0 ${dragging ? "outline-dashed outline-2 outline-offset-4 outline-accent" : ""}`}
-            style={{ width: `min(100%, calc(78svh * ${photo.w / photo.h})${lowRes ? ", 700px" : ""})`, aspectRatio: `${photo.w} / ${photo.h}` }}
+            className={`relative ${dragging ? "outline-dashed outline-2 outline-offset-4 outline-accentText" : ""}`}
+            style={{ width: `min(100%, calc(84svh * ${photo.w / photo.h})${lowRes ? ", 900px" : ""})`, aspectRatio: `${photo.w} / ${photo.h}` }}
           >
             <img src={photo.src} alt={photo.alt} className="block h-full w-full" />
             {photo.found.map((d, i) => {
-              const [x0, y0, x1, y1] = [d.box[0], d.box[1], d.box[2], d.box[3]].map((v) => Math.min(1, Math.max(0, v)));
+              const [x0, y0, x1, y1] = d.box.map((v) => Math.min(1, Math.max(0, v)));
               const on = d.score >= min && i < count;
               const note = photo.wrong?.[d.label];
               const label = hot === i || labelled.some((o) => o.i === i);
@@ -183,9 +196,7 @@ const VisionDemo = () => {
                 <button
                   type="button"
                   key={`${photo.src}${i}`}
-                  className="det"
-                  data-on={on}
-                  data-flip={x0 > 0.6}
+                  className={`absolute transition-opacity duration-300 ${on ? "" : "pointer-events-none invisible opacity-0"} ${note ? "border-[3px] border-accentText" : "border-[1.5px] border-white"}`}
                   aria-label={`${d.label}, score ${two(d.score)}${note ? `. Wrong: ${note}` : ""}`}
                   {...active(i)}
                   style={{
@@ -194,19 +205,17 @@ const VisionDemo = () => {
                     width: pct(x1 - x0),
                     height: pct(y1 - y0),
                     zIndex: hot === i ? 20 : note ? 10 : total - i,
-                    ...((note || hot === i) && { "--det": `rgb(var(--${note ? "accent2" : "onNight"}))`, "--len": "24px" }),
-                    ...(hot === i && { backgroundColor: "rgb(var(--accent) / 0.16)" }),
+                    filter: "drop-shadow(0 0 1.5px rgb(0 0 0 / 0.7))",
+                    ...(hot === i && { backgroundColor: "rgb(var(--accent) / 0.2)" }),
                   }}
                 >
                   {label && (
-                    <span className={`det-label ${shown.length > 4 && hot !== i ? "max-sm:hidden" : ""}`} style={y0 < 0.08 ? { top: 4, bottom: "auto", ...(x0 > 0.6 ? { right: 4 } : { left: 4 }) } : undefined}>
+                    <span className={`absolute top-0 whitespace-nowrap bg-ink px-1.5 text-label text-paper ${x0 > 0.6 ? "right-0" : "left-0"} ${shown.length > 4 && hot !== i ? "max-sm:hidden" : ""}`}>
                       {d.label} {two(d.score)}
                     </span>
                   )}
                   {note && (
-                    <span
-                      className={`absolute w-max max-w-[13rem] rounded-[3px] bg-paper px-2 py-1 text-left text-[13px] font-semibold leading-snug text-ink ${x0 > 0.6 ? "right-1" : "left-0"} ${y1 > 0.8 ? "bottom-2" : "top-full mt-2"}`}
-                    >
+                    <span className={`absolute w-max max-w-[13rem] bg-paper px-2 py-1 text-left text-label font-semibold text-ink ${x0 > 0.6 ? "right-1" : "left-0"} ${y1 > 0.8 ? "bottom-2" : "top-full mt-2"}`}>
                       {note}
                     </span>
                   )}
@@ -214,65 +223,28 @@ const VisionDemo = () => {
               );
             })}
           </div>
-
-          <ul className="mt-4 grid grid-cols-3 gap-2 p-1 sm:flex sm:flex-wrap" aria-label="Choose a photo">
-            {[...photos, ...(mine ? [mine] : [])].map((p, i) => {
-              const key = i < photos.length ? i : "mine";
-              return (
-                <li key={key}>
-                  <button
-                    type="button"
-                    onClick={() => choose(key)}
-                    aria-pressed={pick === key}
-                    className="group block w-full transition active:scale-[0.97]"
-                  >
-                    <img src={p.src} alt="" loading="lazy" className={`h-14 w-full object-cover transition group-hover:opacity-100 sm:h-16 sm:w-24 ${pick === key ? "" : "opacity-50"}`} />
-                    <span className={`mt-1 block border-t-2 pt-1 text-[13px] font-semibold ${pick === key ? "border-accent" : "border-transparent"}`}>{p.name}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
         </div>
 
-        <div className="flex min-w-0 flex-col">
-          <h2 className={`font-slab font-extrabold leading-[1.02] ${photo.text ? "text-4xl xl:text-5xl" : "text-4xl sm:text-5xl xl:text-6xl"}`} aria-live="polite">
+        <div className="min-w-0">
+          <h3 className="font-semibold" aria-live="polite">
             {pick === "mine" && mine ? `Your photo, read in ${mine.ms} ms.` : photo.head}
-          </h2>
-          {photo.text && <p className="mt-4 text-[17px] leading-relaxed text-onNight/90">{photo.text}</p>}
+          </h3>
+          {photo.text && <p className="mt-3 text-stone">{photo.text}</p>}
 
-          <label htmlFor="vision-min" className="mt-7 flex items-baseline justify-between gap-3 text-[15px] font-semibold">
-            Confidence threshold <span className="font-mono text-2xl text-accent">{two(min)}</span>
-          </label>
-          <input
-            id="vision-min"
-            type="range"
-            min="0.5"
-            max="0.99"
-            step="0.01"
-            value={min}
-            onChange={(e) => setMin(Number(e.target.value))}
-            className="h-11 w-full cursor-pointer accent-accent"
-          />
-          <p className="text-[15px]" aria-live="polite">
+          <Slider className="mt-6" label="Confidence threshold" shown={two(min)} min="0.5" max="0.99" step="0.01" value={min} onChange={(e) => setMin(Number(e.target.value))} />
+          <p className="text-label text-stone" aria-live="polite">
             {shown.length} {shown.length === 1 ? "object" : "objects"} at {two(min)} or higher
           </p>
 
-          <ul className="mt-3 max-h-64 overflow-y-auto">
+          <ul tabIndex={0} aria-label="Objects the model named" className="mt-3 max-h-64 overflow-y-auto">
             {shown.map((d) => (
               <li key={d.i}>
-                <button
-                  type="button"
-                  data-snap="off"
-                  {...active(d.i)}
-                  className={`relative flex min-h-[44px] w-full items-center justify-between gap-3 border-t border-onNight/20 px-2 text-left text-[15px] active:scale-[0.98] ${hot === d.i ? "bg-onNight/10" : ""}`}
-                >
+                <button type="button" {...active(d.i)} className={`flex min-h-[44px] w-full items-center justify-between gap-3 border-t border-line text-left active:opacity-55 ${hot === d.i ? "font-semibold" : ""}`}>
                   <span>
                     {d.label}
-                    {photo.wrong?.[d.label] && <span className="ml-2 text-accent2">wrong</span>}
+                    {photo.wrong?.[d.label] && <span className="ml-3 text-accentText">wrong</span>}
                   </span>
-                  <span className="font-mono">{two(d.score)}</span>
-                  <span aria-hidden="true" className="absolute bottom-0 left-0 h-0.5 bg-accent transition-all" style={{ width: pct(d.score) }} />
+                  <span className="tabular-nums text-stone">{two(d.score)}</span>
                 </button>
               </li>
             ))}
@@ -280,7 +252,7 @@ const VisionDemo = () => {
 
           {canUpload && (
             <div className="mt-6">
-              <label className={`btn-ghost cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent active:scale-[0.97] ${status ? "pointer-events-none opacity-60" : ""}`}>
+              <label className={`tl focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-4 ${status ? "pointer-events-none opacity-60" : ""}`}>
                 Try your own photo
                 <input
                   type="file"
@@ -293,13 +265,13 @@ const VisionDemo = () => {
                   }}
                 />
               </label>
-              <p className="mt-2 text-[13px]">Downloads about 25 MB once. Your photo stays in your browser. You can also drop or paste it here.</p>
-              <p role="status" className="mt-2 font-mono text-sm text-accent">{status}</p>
-              {error && <p role="alert" className="mt-2 text-sm text-accent2">{error}</p>}
+              <p className="text-label text-stone">Downloads about 25 MB once. Your photo stays in your browser. You can also drop or paste it here.</p>
+              <p role="status" className="mt-2 text-label text-accentText">{status}</p>
+              {error && <p role="alert" className="mt-2 text-label text-accentText">{error}</p>}
             </div>
           )}
 
-          <p className="mt-auto pt-6 text-[13px]">
+          <p className="mt-6 text-label text-stone">
             {pick === "mine" ? "Run live in your browser. " : "Boxes on these six photos were computed ahead of time. "}
             Model: YOLOS-tiny, trained on everyday objects. This is not my construction model.
           </p>

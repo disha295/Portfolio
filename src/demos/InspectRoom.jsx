@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import useReducedMotion from "../components/study/useReducedMotion";
+import { choice } from "../components/study/Study";
 
 const types = [
   { key: "window", one: "window", label: "Windows" },
@@ -41,18 +42,9 @@ const report = (marks) => {
     const state = marks[it.id] === "ok" ? "Confirmed" : marks[it.id] === "flag" ? "Flagged" : "Not reviewed";
     return `${i + 1}. ${it.name} | ${it.where} | score ${it.score.toFixed(2)}${low(it) ? " (needs a look)" : ""} | ${state}`;
   });
-  return ["Inspection list (sample room, sample scores)", "", ...lines, "", `Totals: ${totals()}`].join("\n");
+  return ["Inspection list (sample room, sample scores)", "", ...lines].join("\n");
 };
-const totals = () =>
-  types
-    .map((t) => {
-      const n = items.filter((i) => i.type === t.key).length;
-      const word = n === 1 ? t.one : t.key === "switch" ? "light switches" : `${t.one}s`;
-      return `${n} ${word}`;
-    })
-    .join(", ");
-
-const arrow = "flex h-11 w-11 items-center justify-center rounded-full bg-night/80 text-xl text-onNight transition hover:bg-night active:scale-[0.97]";
+const arrow = "flex h-11 w-11 items-center justify-center rounded-sm bg-night/90 text-onNight hover:bg-night active:opacity-60";
 
 const InspectRoom = () => {
   const reduced = useReducedMotion();
@@ -376,110 +368,93 @@ const InspectRoom = () => {
   const flagged = Object.values(marks).filter((m) => m === "flag").length;
   const rows = types.flatMap((t) => items.filter((i) => i.type === t.key && found.has(i.id) && (!filter || filter === i.type)));
   const hidden = items.filter((i) => !found.has(i.id) && (!filter || filter === i.type)).length;
-  const chip = (on) =>
-    `min-h-[44px] rounded-full border px-4 text-[15px] font-semibold transition active:scale-[0.97] ${on ? "border-ink bg-ink text-paper" : "border-line text-ink hover:border-ink"}`;
-  const act = (on, tone) =>
-    `min-h-[44px] min-w-[44px] rounded-full border px-3 text-[13px] font-semibold transition active:scale-[0.97] ${on ? tone : "border-line text-ink hover:border-ink"}`;
+  const act = (on) => `tl text-label ${on ? "font-semibold text-accentText !decoration-2" : "text-ink decoration-stone/50"}`;
 
   return (
-    <div>
-      <p className="-mt-4 mb-6 max-w-[70ch] text-[15px]">A sample room I built in 3D, with sample scores. The real detector and its output belong to the company.</p>
-      <div role="group" aria-label="Filter by type" className="mb-4 flex flex-wrap gap-2">
-        <button type="button" aria-pressed={!filter} onClick={() => setFilter(null)} className={chip(!filter)}>All</button>
+    <div className="mt-10">
+      <div role="group" aria-label="Filter by type" className="gutter mb-3 flex flex-wrap gap-x-6">
+        <button type="button" aria-pressed={!filter} onClick={() => setFilter(null)} className={choice(!filter)}>All</button>
         {types.map((t) => (
-          <button key={t.key} type="button" aria-pressed={filter === t.key} onClick={() => setFilter((f) => (f === t.key ? null : t.key))} className={chip(filter === t.key)}>
+          <button key={t.key} type="button" aria-pressed={filter === t.key} onClick={() => setFilter((f) => (f === t.key ? null : t.key))} className={choice(filter === t.key)}>
             {t.label}
           </button>
         ))}
       </div>
 
-      <div className="grid gap-4 lg:h-[clamp(32rem,calc(100svh-19rem),46rem)] lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-6">
-        {status !== "failed" && (
-          <div
-            ref={viewer}
-            role="application"
-            tabIndex={0}
-            aria-label="3D sample room. Drag or use the arrow keys to look around."
-            data-snap="off"
-            onPointerDown={down}
-            onPointerMove={move}
-            onPointerUp={up}
-            onPointerCancel={() => (drag.current = null)}
-            onKeyDown={key}
-            className="relative h-[clamp(24rem,68svh,34rem)] cursor-grab touch-pan-y select-none overflow-hidden rounded-lg bg-[#b9b6af] active:cursor-grabbing lg:h-full"
-          >
-            <div ref={canvas} className="absolute inset-0" />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-              {items.map((it) => (
-                <span
-                  key={it.id}
-                  ref={(n) => (boxes.current[it.id] = n)}
-                  className="det"
-                  data-on="false"
-                  style={{
-                    "--det": selected === it.id ? "rgb(var(--accentText))" : "#101828",
-                    "--len": selected === it.id ? "22px" : "9px",
-                    filter: "drop-shadow(0 0 1.5px #fff)",
-                    boxShadow: selected === it.id ? "0 0 0 2px rgb(var(--accentText))" : undefined,
-                  }}
-                >
-                  <span className={`absolute left-0 top-0 whitespace-nowrap rounded-[3px] px-1.5 py-0.5 font-mono text-[13px] font-medium ${selected === it.id ? "bg-accentText text-paper" : "bg-ink/90 text-paper"}`}>
-                    {it.name} {it.score.toFixed(2)}
-                  </span>
+      {status !== "failed" && (
+        <div
+          ref={viewer}
+          role="application"
+          tabIndex={0}
+          aria-label="3D sample room. Drag or use the arrow keys to look around."
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={() => (drag.current = null)}
+          onKeyDown={key}
+          className="relative h-[clamp(24rem,68svh,34rem)] cursor-grab touch-pan-y select-none overflow-hidden bg-[#b9b6af] focus-visible:-outline-offset-4 active:cursor-grabbing lg:h-[clamp(34rem,86svh,56rem)]"
+        >
+          <div ref={canvas} className="absolute inset-0" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            {items.map((it) => (
+              <span
+                key={it.id}
+                ref={(n) => (boxes.current[it.id] = n)}
+                className={`absolute left-0 top-0 data-[on=false]:hidden ${selected === it.id ? "border-[3px] border-accentText" : "border border-[#101828]"}`}
+                data-on="false"
+                style={{ filter: "drop-shadow(0 0 1px #fff)" }}
+              >
+                <span className={`absolute left-0 top-0 whitespace-nowrap px-1.5 text-label ${selected === it.id ? "bg-accentText text-paper" : "bg-ink text-paper"}`}>
+                  {it.name} {it.score.toFixed(2)}
                 </span>
-              ))}
-            </div>
-            {status === "loading" && <p className="absolute inset-0 flex items-center justify-center text-[15px] font-semibold text-[#14161a]">Building the room...</p>}
-            <div className="absolute bottom-3 right-3 flex gap-1.5">
-              {[["ArrowLeft", "Look left", "←"], ["ArrowUp", "Look up", "↑"], ["ArrowDown", "Look down", "↓"], ["ArrowRight", "Look right", "→"]].map(([k, label, glyph]) => (
-                <button key={k} type="button" data-snap="off" aria-label={label} onClick={() => api.current?.look(...steps[k], true)} className={arrow}>{glyph}</button>
-              ))}
-            </div>
+              </span>
+            ))}
+          </div>
+          {status === "loading" && <p className="absolute inset-0 flex items-center justify-center text-[#14161a]">Building the room...</p>}
+          <div className="absolute bottom-3 right-3 flex gap-1">
+            {[["ArrowLeft", "Look left", "←"], ["ArrowUp", "Look up", "↑"], ["ArrowDown", "Look down", "↓"], ["ArrowRight", "Look right", "→"]].map(([k, label, glyph]) => (
+              <button key={k} type="button" aria-label={label} onClick={() => api.current?.look(...steps[k], true)} className={arrow}>{glyph}</button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="gutter pt-4">
+        <p className="text-label text-stone">A sample room I built in 3D, with sample scores. The real detector and its output belong to the company.</p>
+        {status === "failed" && <p className="pt-3">The 3D view could not start in this browser, so here is the whole list.</p>}
+        <h3 className="mt-12 font-semibold">Inspection list</h3>
+        <p aria-live="polite" className="text-stone">
+          {all ? `Everything is on the list. ${confirmed} confirmed, ${flagged} flagged.` : "It fills in as you look around the room."}
+        </p>
+        <ul aria-label="Items found" className="mt-4 grid gap-x-16 lg:grid-cols-2">
+          {rows.map((it) => (
+            <li key={it.id} className="flex items-center gap-4 border-t border-line py-2">
+              <button type="button" aria-pressed={selected === it.id} onClick={() => pick(it.id)} className="group min-h-[56px] min-w-0 flex-1 text-left active:opacity-55">
+                <span className={`block group-hover:underline ${selected === it.id ? "font-semibold underline decoration-accentText decoration-2 underline-offset-4" : ""}`}>{it.name}</span>
+                <span className="block text-label text-stone">
+                  {it.where}, score {it.score.toFixed(2)}
+                  {low(it) && <span className="font-semibold text-accentText">. Needs a look</span>}
+                </span>
+              </button>
+              <button type="button" aria-pressed={marks[it.id] === "ok"} aria-label={`Confirm ${it.name}`} onClick={() => mark(it.id, "ok")} className={act(marks[it.id] === "ok")}>
+                {marks[it.id] === "ok" ? "Confirmed" : "Confirm"}
+              </button>
+              <button type="button" aria-pressed={marks[it.id] === "flag"} aria-label={`Flag ${it.name}`} onClick={() => mark(it.id, "flag")} className={act(marks[it.id] === "flag")}>
+                {marks[it.id] === "flag" ? "Flagged" : "Flag"}
+              </button>
+            </li>
+          ))}
+        </ul>
+        {hidden > 0 && <p className="border-t border-line py-3 text-stone">There is more to find. Look around the room.</p>}
+        {all && (
+          <div className="pt-4">
+            <button type="button" onClick={copy} className="tl">Copy inspection list</button>
+            <span role="status" className="ml-4">{copied === "Copied." ? copied : ""}</span>
+            {copied && copied !== "Copied." && (
+              <textarea readOnly aria-label="Inspection list, copy it by hand" value={copied} rows={5} onFocus={(e) => e.target.select()} className="mt-2 block w-full border border-line bg-paper p-2 font-mono text-label" />
+            )}
           </div>
         )}
-
-        <div className={`flex min-h-0 flex-col border-t-4 border-ink ${status === "failed" ? "lg:col-span-2" : ""}`}>
-          <div className="flex items-baseline justify-between gap-3 pt-3">
-            <h2 className="font-slab text-2xl font-extrabold">Inspection list</h2>
-            <p aria-live="polite" className="font-slab text-2xl font-extrabold">
-              {found.size} <span className="text-[15px] font-semibold text-stone">of {items.length} found</span>
-            </p>
-          </div>
-          <div aria-hidden="true" className="mt-2 h-1.5 bg-line">
-            <div className="h-full bg-accentText transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${(found.size / items.length) * 100}%` }} />
-          </div>
-          {status === "failed" && <p className="pt-3 text-[15px]">The 3D view could not start in this browser, so here is the whole list.</p>}
-          {all && (
-            <div className="pt-3">
-              <p className="text-[15px] font-semibold">All {items.length} found: {totals()}. {confirmed} confirmed, {flagged} flagged.</p>
-              <button type="button" onClick={copy} className="btn-primary mt-2 active:scale-[0.97]">Copy inspection list</button>
-              <span role="status" className="ml-3 text-[15px] font-semibold">{copied === "Copied." ? copied : ""}</span>
-              {copied && copied !== "Copied." && (
-                <textarea readOnly aria-label="Inspection list, copy it by hand" value={copied} rows={5} onFocus={(e) => e.target.select()} className="mt-2 w-full border border-line bg-paper p-2 font-mono text-[13px]" />
-              )}
-            </div>
-          )}
-          <ul tabIndex={0} aria-label="Items found" className="mt-2 max-h-[30rem] min-h-0 flex-1 overflow-y-auto lg:max-h-none">
-            {rows.map((it) => (
-              <li key={it.id} className={`flex items-center gap-2 border-b border-line py-1.5 pr-1 transition-colors ${selected === it.id ? "bg-ink/[0.07]" : ""}`}>
-                <button type="button" aria-pressed={selected === it.id} onClick={() => pick(it.id)} data-snap="off" className={`min-h-[52px] min-w-0 flex-1 border-l-4 pl-2 text-left active:scale-[0.97] ${selected === it.id ? "border-accentText" : "border-transparent"}`}>
-                  <span className="block text-[15px] font-semibold">
-                    {it.name} <span className="font-mono text-[13px] text-stone">{it.score.toFixed(2)}</span>
-                  </span>
-                  <span className="block text-[13px] text-stone">{it.where}</span>
-                  {low(it) && <span className="block text-[13px] font-semibold text-accentText">Needs a look</span>}
-                </button>
-                <button type="button" aria-pressed={marks[it.id] === "ok"} aria-label={`Confirm ${it.name}`} onClick={() => mark(it.id, "ok")} className={act(marks[it.id] === "ok", "border-ink bg-ink text-paper")}>
-                  {marks[it.id] === "ok" ? "Confirmed" : "Confirm"}
-                </button>
-                <button type="button" aria-pressed={marks[it.id] === "flag"} aria-label={`Flag ${it.name}`} onClick={() => mark(it.id, "flag")} className={act(marks[it.id] === "flag", "border-accentText bg-accentText text-paper")}>
-                  {marks[it.id] === "flag" ? "Flagged" : "Flag"}
-                </button>
-              </li>
-            ))}
-            {hidden > 0 && <li className="py-3 text-[15px] font-semibold">{hidden} more to find. Look around the room.</li>}
-          </ul>
-        </div>
       </div>
     </div>
   );

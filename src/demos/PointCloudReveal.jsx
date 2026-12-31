@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import useInView from "../interaction/useInView";
 import useReducedMotion from "../components/study/useReducedMotion";
+import { Slider } from "../components/study/Study";
 
 // Sample the photo into points: dense where the brightness changes (edges), sparse on flat areas
 const samplePoints = (img) => {
@@ -135,7 +136,6 @@ const PointCloudReveal = ({ src = "/media/still-room.webp", alt = "A person wear
   return (
     <figure ref={ref} className={className}>
       <div
-        data-snap="drag me"
         className="relative cursor-ew-resize select-none"
         style={{ touchAction: "pan-y" }}
         onPointerDown={(e) => {
@@ -147,22 +147,12 @@ const PointCloudReveal = ({ src = "/media/still-room.webp", alt = "A person wear
         <img src={src} alt={alt} width="1920" height="1080" draggable="false" loading="lazy" className="block h-auto w-full" />
         <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 h-full w-full" />
       </div>
-      <label className="flex items-center gap-4 text-[15px] font-semibold">
-        Scan line
-        <input
-          type="range"
-          min="0"
-          max="100"
-          value={Math.round(scan)}
-          onChange={(e) => set(Number(e.target.value))}
-          aria-valuetext={`${Math.round(scan)}% of the photo shown as points`}
-          className="h-11 min-w-0 flex-1 cursor-pointer accent-accentText"
-        />
-        <span className="w-12 text-right font-mono text-sm">{Math.round(scan)}%</span>
-      </label>
-      <figcaption className="max-w-[65ch] text-[15px] text-stone">
-        Drawn from the photo&apos;s edges in your browser, as an illustration. The real pipeline builds its map with ORB-SLAM on a Jetson Nano at 15 FPS.
-      </figcaption>
+      <div className="gutter pt-3">
+        <Slider label="Scan line" shown={`${Math.round(scan)}%`} min="0" max="100" value={Math.round(scan)} onChange={(e) => set(Number(e.target.value))} aria-valuetext={`${Math.round(scan)}% of the photo shown as points`} />
+        <figcaption className="max-w-[62ch] text-label text-stone">
+          Drawn from the photo&apos;s edges in your browser, as an illustration. The real pipeline builds its map with ORB-SLAM on a Jetson Nano at 15 FPS.
+        </figcaption>
+      </div>
     </figure>
   );
 };

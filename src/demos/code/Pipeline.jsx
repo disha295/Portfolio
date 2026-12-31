@@ -45,16 +45,16 @@ const Pipeline = () => {
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14">
       <div className="min-w-0">
-        <ol className="flex flex-wrap gap-x-1 gap-y-1">
+        <ol className="flex flex-wrap gap-x-5">
           {STEPS.map(([name], i) => (
             <li key={name}>
-              <button type="button" aria-current={step === i ? "step" : undefined} onClick={() => setStep(i)} className="min-h-[44px] border-b-4 border-line px-2 font-mono text-[13px] text-stone active:scale-[0.97] aria-[current]:border-accentText aria-[current]:font-bold aria-[current]:text-ink">
+              <button type="button" aria-current={step === i ? "step" : undefined} onClick={() => setStep(i)} className="min-h-[44px] font-mono text-label text-stone underline-offset-[6px] active:opacity-55 aria-[current]:text-ink aria-[current]:underline">
                 {i + 1}. {name}
               </button>
             </li>
           ))}
         </ol>
-        <p className="mt-4 min-h-[3.5rem] max-w-prose text-[17px]">{STEPS[step][1]}</p>
+        <p className="mt-4 min-h-[3.5rem] max-w-[62ch]">{STEPS[step][1]}</p>
 
         <div className="relative mt-4 h-64 sm:h-80" role="img" aria-label={`Simulated ECG, first ${SHOWN} seconds, ${inWindow.length} detected peaks`}>
           <svg viewBox="0 0 1000 300" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-hidden" aria-hidden="true">
@@ -73,13 +73,13 @@ const Pipeline = () => {
               const out = ms < 300 || ms > 2000;
               if (left(i) - left(from) < 4) return null;
               return (
-                <span key={i} className={`absolute top-0 border-x border-t-2 border-stone text-center font-mono text-[13px] ${out ? "text-accentText line-through" : ""}`} style={{ left: `${left(from)}%`, width: `${left(i) - left(from)}%` }}>
+                <span key={i} className={`absolute top-0 border-x border-t-2 border-stone text-center font-mono text-label ${out ? "text-accentText line-through" : ""}`} style={{ left: `${left(from)}%`, width: `${left(i) - left(from)}%` }}>
                   {Math.round(ms)}
                 </span>
               );
             })}
         </div>
-        <p className="text-right font-mono text-[13px] text-stone">first {SHOWN} of {p.SECONDS} seconds{step >= 3 ? ", gaps in ms" : ""}</p>
+        <p className="text-right font-mono text-label text-stone">first {SHOWN} of {p.SECONDS} seconds{step >= 3 ? ", gaps in ms" : ""}</p>
 
         {step === 4 && (
           <div className="mt-2 flex h-32 items-center gap-px border-b border-line" role="img" aria-label={`${diffs.length} changes between successive gaps, largest ${Math.round(Math.max(0, ...diffs.map(Math.abs)))} ms`}>
@@ -93,26 +93,26 @@ const Pipeline = () => {
 
         <div className="mt-6 flex flex-wrap items-end gap-x-10 gap-y-4">
           <label className="min-w-[14rem] flex-1">
-            <span className="flex justify-between gap-3 text-[15px]">
+            <span className="flex justify-between gap-3 text-label">
               <span>Peak threshold</span>
               <span className="font-mono">{threshold.toFixed(2)} mV</span>
             </span>
             <input type="range" min="0.1" max="1.2" step="0.05" value={threshold} onChange={(e) => setThreshold(+e.target.value)} className="h-11 w-full accent-accentText" />
           </label>
-          <button type="button" aria-pressed={irregular} onClick={() => setIrregular(!irregular)} className="min-h-[48px] rounded-full border-2 border-ink px-5 text-[15px] font-semibold active:scale-[0.97] aria-pressed:bg-ink aria-pressed:text-paper">
+          <button type="button" aria-pressed={irregular} onClick={() => setIrregular(!irregular)} className="tl">
             {irregular ? "Remove the early beat" : "Add an irregular beat"}
           </button>
         </div>
 
         <div className="mt-8" aria-live="polite">
-          <p className={`font-slab text-[clamp(3rem,8vw,6rem)] font-extrabold leading-none ${alert === "HRV Alert" ? "text-accentText" : ""}`} data-testid="alert">
+          <p className={`text-big ${alert === "HRV Alert" ? "text-accentText" : ""}`} data-testid="alert">
             {alert}
           </p>
-          <p className="mt-3 max-w-prose text-lg" data-testid="hrv">
+          <p className="mt-3 max-w-[62ch]" data-testid="hrv">
             {peaks.length} peaks, {rr.length} of {all.length} gaps kept. RMSSD {show(row.rmssd)} ms (limit {p.LIMITS.rmssd}), SDNN {show(row.sdnn)} ms (limit {p.LIMITS.sdnn}), pNN50 {show(row.pnn50)}% (limit {p.LIMITS.pnn50}).
           </p>
-          {!Number.isFinite(row.rmssd) && <p className="mt-2 max-w-prose text-[15px] text-accentText">With too few beats there is no RMSSD, and the function still answers Stable.</p>}
-          <p className="mt-2 max-w-prose text-[15px] text-stone">The heartbeats are made up. This is a code demo and says nothing about anyone's health.</p>
+          {!Number.isFinite(row.rmssd) && <p className="mt-2 max-w-[62ch] text-accentText">With too few beats there is no RMSSD, and the function still answers Stable.</p>}
+          <p className="mt-2 max-w-[62ch] text-stone">The heartbeats are made up. This is a code demo and says nothing about anyone's health.</p>
         </div>
       </div>
       <CodePane files={[ecg]} active={STEPS[step][2]} className="self-start lg:sticky lg:top-4" />

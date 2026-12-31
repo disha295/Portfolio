@@ -14,8 +14,6 @@ const projects = ["Brilliant Builders", "Angstrom", "HR Chatbot", "Innovise Tech
 const uses = Object.fromEntries(
   groups.map(([label, key]) => [label, new Set(corpus.filter((c) => !c.listed && c.skills.includes(key) && projects.includes(c.project)).map((c) => c.project))])
 );
-const big = new Set(["RAG", "Llama 3", "evaluation", "Python", "computer vision", "self-hosted GPU inference", "web design"]);
-
 const Capabilities = () => {
   const [on, setOn] = useState(null); // {skill} or {project}
   const lit = (label) => !on || on.skill === label || uses[label].has(on.project);
@@ -25,31 +23,33 @@ const Capabilities = () => {
     onFocus: () => setOn(value),
     onClick: () => setOn(value),
   });
+  const item = "min-h-[44px] min-w-[44px] text-left underline-offset-[6px] transition-colors active:opacity-55 aria-pressed:underline";
+  const tone = (isLit) => (!on ? "text-ink" : isLit ? "font-semibold text-accentText" : "text-stone");
   return (
     <div onPointerLeave={(e) => e.pointerType === "mouse" && setOn(null)} onKeyDown={(e) => e.key === "Escape" && setOn(null)}>
-      <ul aria-label="Where I used them" className="flex flex-wrap gap-x-6 border-y-2 border-ink py-2 lg:sticky lg:top-0 lg:z-10 lg:bg-paper">
+      <ul aria-label="Where I used them" className="flex flex-wrap gap-x-8">
         {projects.map((p) => (
           <li key={p}>
-            <button type="button" {...bind({ project: p })} aria-pressed={on?.project === p} className={`min-h-[44px] font-semibold underline-offset-8 transition-opacity active:scale-[0.97] aria-pressed:underline ${used(p) ? "" : "opacity-30"} ${on && used(p) ? "text-accentText" : ""}`}>
+            <button type="button" {...bind({ project: p })} aria-pressed={on?.project === p} className={`${item} ${tone(used(p))}`}>
               {p}
             </button>
           </li>
         ))}
       </ul>
-      <ul className="mt-6 flex flex-wrap items-baseline gap-x-5 gap-y-1">
+      <p aria-live="polite" className="mt-4 min-h-[3.5rem] max-w-[62ch] text-stone">
+        {on?.skill && (uses[on.skill].size ? `${on.skill}: used at ${[...uses[on.skill]].join(", ")}.` : `${on.skill}: listed in my skills, not tied to a project here.`)}
+        {on?.project && `Lit: what I used at ${on.project}.`}
+        {!on && "Pick a skill to see where I used it, or a place to see what I used there."}
+      </p>
+      <ul className="mt-6 flex flex-wrap gap-x-7">
         {groups.map(([label]) => (
           <li key={label}>
-            <button type="button" data-snap="off" {...bind({ skill: label })} aria-pressed={on?.skill === label} className={`min-h-[44px] min-w-[44px] text-left font-slab font-extrabold leading-tight transition-[opacity,color] duration-200 active:scale-[0.97] ${big.has(label) ? "text-3xl sm:text-5xl" : "text-lg sm:text-2xl"} ${lit(label) ? "" : "opacity-20"} ${on && lit(label) ? "text-accentText" : ""}`}>
+            <button type="button" data-snap="off" {...bind({ skill: label })} aria-pressed={on?.skill === label} className={`${item} ${tone(lit(label))}`}>
               {label}
             </button>
           </li>
         ))}
       </ul>
-      <p aria-live="polite" className="mt-5 min-h-[3rem] text-[15px] text-stone">
-        {on?.skill && (uses[on.skill].size ? `${on.skill}: used at ${[...uses[on.skill]].join(", ")}.` : `${on.skill}: listed in my skills, not tied to a project here.`)}
-        {on?.project && `Lit: what I used at ${on.project}.`}
-        {!on && "Pick a skill to see where I used it, or a place to see what I used there."}
-      </p>
     </div>
   );
 };

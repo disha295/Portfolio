@@ -1,11 +1,9 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import { Routes, Route, useLocation } from "react-router-dom";
-import Snap from "./interaction/Snap";
+import { Navigate, Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
-import Work from "./pages/Work";
 import CaseStudy from "./pages/CaseStudy";
 import NotFound from "./pages/NotFound";
 import projects from "./data/projects";
@@ -17,7 +15,7 @@ const BrilliantBuilders = lazy(() => import("./pages/studies/BrilliantBuilders")
 const Angstrom = lazy(() => import("./pages/studies/Angstrom"));
 const Code = lazy(() => import("./pages/Code"));
 
-const titles = { "/": "Disha Shetiya, AI engineer who designs", "/work": "Work", "/code": "Code", "/match": "Check me against your job", "/about": "About" };
+const titles = { "/": "Disha Shetiya, AI engineer who designs", "/code": "Code", "/match": "Check me against your job", "/about": "About" };
 const titleFor = (pathname) => {
   const path = pathname.replace(/(.)\/$/, "$1");
   const name = titles[path] ?? projects.find((p) => path === `/work/${p.slug}`)?.title ?? "Page not found";
@@ -28,9 +26,11 @@ const App = () => {
   const { pathname } = useLocation();
   const [palette, setPalette] = useState(savedPalette);
   useLayoutEffect(() => applyPalette(palette), [palette]);
-  // Braces matter: newer Chrome returns a promise here, which React would treat as a cleanup
-  useEffect(() => {
+  // Layout effect, so it runs before a page's own effects scroll to a #hash
+  useLayoutEffect(() => {
     window.scrollTo(0, 0);
+  }, [pathname]);
+  useEffect(() => {
     document.title = titleFor(pathname);
   }, [pathname]);
 
@@ -44,14 +44,12 @@ const App = () => {
 
   return (
     <>
-      <Snap />
-      {pathname !== "/" && <div key={pathname} className="scan-line" />}
-      <Navbar dark={pathname === "/"} palette={palette} onPalette={changePalette} />
-      <main key={pathname} className={`min-h-screen ${pathname === "/" ? "" : "scan-in"}`}>
+      <Navbar palette={palette} onPalette={changePalette} />
+      <main key={pathname} className="page-in min-h-screen">
         <Suspense fallback={null}>
         <Routes>
-          <Route path="/" element={<Home palette={palette} />} />
-          <Route path="/work" element={<Work />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/work" element={<Navigate to="/" replace />} />
           <Route path="/work/brilliant-builders" element={<BrilliantBuilders />} />
           <Route path="/work/angstrom" element={<Angstrom />} />
           <Route path="/work/:slug" element={<CaseStudy />} />

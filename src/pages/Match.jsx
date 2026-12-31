@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import StatusTag from "../components/StatusTag";
 import corpus from "../data/corpus";
 import { analyze, splitRequirements, RESUME_YEARS } from "../match/engine";
 import results from "../match/eval-results.json";
@@ -10,8 +9,9 @@ const RESUME = "/doc/DishaShetiya-Resume.pdf";
 const EMAIL = "dishetiya@gmail.com";
 const MIN_CHARS = 40;
 const byId = Object.fromEntries(corpus.map((c) => [c.id, c]));
-const link = "font-semibold text-accentText underline underline-offset-4";
-const pad = "px-5 sm:px-8 lg:px-12";
+// The verdict is always a word; weight and ink only help
+const verdict = { match: ["Match", "font-semibold"], partial: ["Partial", "text-ink"], gap: ["Gap", "font-semibold text-accentText"] };
+const h2 = "max-w-[22ch] text-big text-stone";
 
 const askNote = {
   design: "This check cannot judge design skill. My work can.",
@@ -64,34 +64,39 @@ const Results = ({ rows }) => {
 
   return (
     <>
-      <p className="mt-4 font-slab text-2xl font-extrabold sm:text-3xl">{count(rows)}</p>
+      <p className="mt-8 font-semibold">{count(rows)}</p>
 
       {checked.length > 0 && (
         <table role="table" className="mt-8 block w-full border-collapse text-left md:table md:table-fixed">
           <caption className="sr-only">Each job requirement with my status and evidence, in the order of the job description</caption>
-          <thead role="rowgroup" className="sr-only md:not-sr-only md:table-header-group">
-            <tr role="row" className="border-b-2 border-ink text-sm">
-              <th role="columnheader" scope="col" className="py-3 pr-6 font-semibold md:w-[36%]">Requirement</th>
-              <th role="columnheader" scope="col" className="py-3 pr-6 font-semibold md:w-[7.5rem]">Status</th>
-              <th role="columnheader" scope="col" className="py-3 font-semibold">Evidence</th>
+          <colgroup>
+            <col style={{ width: "34%" }} />
+            <col style={{ width: "12%" }} />
+            <col />
+          </colgroup>
+          <thead role="rowgroup" className="sr-only">
+            <tr role="row">
+              <th role="columnheader" scope="col">Requirement</th>
+              <th role="columnheader" scope="col">Status</th>
+              <th role="columnheader" scope="col">Evidence</th>
             </tr>
           </thead>
-          <tbody role="rowgroup" className="block border-t-2 border-ink md:table-row-group md:border-t-0">
+          <tbody role="rowgroup" className="block md:table-row-group">
             {checked.map((r) => (
-              <tr role="row" key={r.text} className="block border-b border-line py-5 align-top md:table-row md:py-0">
-                <th role="rowheader" scope="row" className="block break-words font-semibold md:table-cell md:py-5 md:pr-6 md:align-top">{r.text}</th>
-                <td role="cell" className="mt-3 block md:mt-0 md:table-cell md:py-5 md:pr-6 md:align-top">
-                  <StatusTag status={r.status} />
+              <tr role="row" key={r.text} className="block border-t border-line py-6 align-top md:table-row md:py-0">
+                <th role="rowheader" scope="row" className="block break-words font-semibold md:table-cell md:py-7 md:pr-8 md:align-top">{r.text}</th>
+                <td role="cell" className={`mt-2 block md:mt-0 md:table-cell md:py-7 md:pr-8 md:align-top ${verdict[r.status][1]}`}>
+                  {verdict[r.status][0]}
                 </td>
-                <td role="cell" className="mt-3 block text-[15px] leading-relaxed md:mt-0 md:table-cell md:py-5 md:align-top">
+                <td role="cell" className="mt-2 block md:mt-0 md:table-cell md:py-7 md:align-top">
                   {r.ids.map((id) => (
-                    <p key={id} className="mb-2 max-w-prose">
+                    <p key={id} className="mb-3 max-w-[62ch]">
                       {byId[id].text}{" "}
-                      <Link to={byId[id].to} className={`${link} inline-block py-1`}>{byId[id].project}</Link>
+                      <Link to={byId[id].to} className="name inline-block py-1">{byId[id].project}</Link>
                     </p>
                   ))}
                   {notes(r).map((n) => (
-                    <p key={n} className="text-stone">{n}</p>
+                    <p key={n} className="max-w-[62ch] text-stone">{n}</p>
                   ))}
                 </td>
               </tr>
@@ -101,16 +106,16 @@ const Results = ({ rows }) => {
       )}
 
       {ask.length > 0 && (
-        <div className="mt-12">
-          <h3 className="font-slab text-2xl font-extrabold">Ask me</h3>
-          <p className="mt-2 max-w-prose text-stone">I give these no status. Ask me directly.</p>
-          <ul className="mt-4 border-t border-line">
+        <div className="mt-16">
+          <h3 className="font-semibold">Ask me</h3>
+          <p className="mt-1 max-w-[62ch] text-stone">I give these no status. Ask me directly.</p>
+          <ul className="mt-6">
             {ask.map((r) => (
-              <li key={r.text} className="border-b border-line py-4">
-                <p className="break-words font-semibold">{r.text}</p>
+              <li key={r.text} className="border-t border-line py-5">
+                <p className="max-w-[62ch] break-words">{r.text}</p>
                 {askNote[r.ask] && (
-                  <p className="mt-1 text-[15px] text-stone">
-                    {askNote[r.ask]} {r.ask === "design" && <Link to="/work" className={`${link} inline-block py-1`}>See my work</Link>}
+                  <p className="mt-1 max-w-[62ch] text-stone">
+                    {askNote[r.ask]} {r.ask === "design" && <Link to="/#work" className="name inline-block py-1">See my work</Link>}
                   </p>
                 )}
               </li>
@@ -119,11 +124,11 @@ const Results = ({ rows }) => {
         </div>
       )}
 
-      <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <button type="button" onClick={copy} className="btn-primary">Copy summary</button>
-        <span role="status" className="text-[15px] text-stone">{copied}</span>
-        <a href={RESUME} target="_blank" rel="noreferrer" className={`${link} flex min-h-[44px] items-center`}>Read my resume</a>
-        <a href={`mailto:${EMAIL}`} className={`${link} flex min-h-[44px] items-center`}>Email me</a>
+      <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-2">
+        <button type="button" onClick={copy} className="tl">Copy summary</button>
+        <a href={RESUME} target="_blank" rel="noreferrer" className="tl">Read my resume</a>
+        <a href={`mailto:${EMAIL}`} className="tl">Email me</a>
+        <span role="status" className="text-stone">{copied}</span>
       </div>
     </>
   );
@@ -206,14 +211,16 @@ const Match = () => {
 
   return (
     <>
-      <section className={`${pad} py-14 sm:py-20`}>
-        <h1 className="max-w-3xl font-slab text-4xl font-extrabold sm:text-6xl">Check me against your job</h1>
-        <p className="mt-5 max-w-prose text-[17px] leading-relaxed text-stone sm:text-lg">
+      <section className="gutter pb-24 pt-16 lg:pt-24">
+        <h1 className="max-w-[24ch] text-big text-stone">
+          Check <span className="text-ink">me</span> against your job.
+        </h1>
+        <p className="mt-8 max-w-[62ch]">
           Paste a job description. Each requirement gets a match, partial or gap, with my evidence beside it. It all runs in your browser.
         </p>
 
-        <form onSubmit={submit} noValidate className="mt-10 max-w-3xl">
-          <label htmlFor="jd" className="block font-semibold">Job description</label>
+        <form onSubmit={submit} noValidate className="mt-12">
+          <label htmlFor="jd" className="block text-stone">Job description</label>
           <textarea
             id="jd"
             value={text}
@@ -225,14 +232,14 @@ const Match = () => {
             aria-invalid={Boolean(error)}
             aria-describedby={error ? "jd-error" : undefined}
             placeholder="Paste the requirements and responsibilities here"
-            className="mt-2 block w-full resize-y rounded-lg border border-stone bg-paper p-4 text-[16px] leading-relaxed text-ink placeholder:text-stone"
+            className="mt-3 block w-full resize-y rounded-none border border-stone bg-transparent p-5 text-base text-ink placeholder:text-stone"
           />
           {error && (
-            <p id="jd-error" role="alert" className="mt-3 font-semibold">{error}</p>
+            <p id="jd-error" role="alert" className="mt-3 font-semibold text-accentText">{error}</p>
           )}
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-3">
             <button type="submit" className="btn-primary min-w-[9rem]">Check</button>
-            <span className="w-full text-[15px] text-stone sm:ml-3 sm:w-auto">Or try an invented job:</span>
+            <span className="w-full text-stone sm:w-auto">Or try an invented job:</span>
             {samples.map((s) => (
               <button
                 key={s.label}
@@ -241,7 +248,7 @@ const Match = () => {
                   setText(s.text);
                   setError("");
                 }}
-                className="min-h-[44px] rounded-full border border-ink px-4 text-sm font-semibold hover:bg-ink hover:text-paper"
+                className="tl"
               >
                 {s.label}
               </button>
@@ -250,17 +257,19 @@ const Match = () => {
         </form>
       </section>
 
-      <section aria-labelledby={check ? "results-title" : undefined} aria-live="polite" className={check ? `${pad} pb-16` : undefined}>
+      <section aria-labelledby={check ? "results-title" : undefined} aria-live="polite" className={check ? "gutter py-24" : undefined}>
         {check && (
           <>
-            <h2 id="results-title" className="font-slab text-3xl font-extrabold sm:text-4xl">Results</h2>
+            <h2 id="results-title" className={h2}>
+              Here is how <span className="text-ink">I compare</span>.
+            </h2>
             {!model && !import.meta.env.VITE_REVIEW && (
-              <div className="mt-3 flex flex-wrap items-center gap-x-4">
-                <button type="button" onClick={compareMeaning} className={`${link} min-h-[44px]`}>Compare meaning too</button>
-                <span className="text-[15px] text-stone">Optional. Downloads a 50 MB language model from this site.</span>
+              <div className="mt-6 flex flex-wrap items-center gap-x-4">
+                <button type="button" onClick={compareMeaning} className="tl">Compare meaning too</button>
+                <span className="text-stone">Optional. Downloads a 50 MB language model from this site.</span>
               </div>
             )}
-            <p className="mt-3 max-w-prose font-mono text-sm text-stone" data-model={model?.state}>
+            <p className="mt-4 max-w-[62ch] text-stone" data-model={model?.state}>
               {model?.state === "loading" &&
                 `Loading the language model${model.percent ? `: ${model.percent}%` : ""}. The results below are from word matching.`}
               {model?.state === "done" && "Refined with the language model, running in your browser."}
@@ -271,37 +280,38 @@ const Match = () => {
         )}
       </section>
 
-      <section className={`${pad} border-t border-line py-16`}>
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
-          <div className="max-w-prose space-y-4 text-[17px] leading-relaxed">
-            <h2 className="font-slab text-3xl font-extrabold">How this works</h2>
-            <p>The page splits the job post into requirement lines. It looks for named tools and skills in each line and checks them against short statements from my resume and the two websites I designed.</p>
-            <p>If you ask for it, a small language model (bge-small) then compares meaning. It helps with lines that name no tool. A named technology I have no evidence for is not marked as a match.</p>
-            <p>The text you paste stays in your browser. The model and its runtime are downloaded from this site, and nothing you paste is sent anywhere.</p>
-            <p>It can be wrong. It reads words and rough meaning, not depth of experience. There is no overall fit score.</p>
-          </div>
-          <div className="max-w-md">
-            <h2 className="font-slab text-3xl font-extrabold">How well it did in testing</h2>
-            <p className="mt-4 text-[17px] leading-relaxed">
-              Held-out test: {held.lines} requirement lines from {results.jds.heldOut} invented job descriptions that were not used to tune the thresholds. The totals were seen once before the final changes, so the test is not fully blind.
-            </p>
-            <dl className="mt-6">
-              {[
-                ["Lines given the expected status", "accuracy"],
-                ["Marked match, and should be", "matchPrecision"],
-                ["Should be match, and found", "matchRecall"],
-              ].map(([label, key]) => (
-                <div key={key} className="flex items-baseline justify-between gap-6 border-t border-line py-3">
-                  <dt className="text-[15px]">{label}</dt>
-                  <dd className="font-mono text-lg font-semibold">{pct(held[key])}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-4 text-[15px] leading-relaxed text-stone">
-              Treat these as optimistic. An AI wrote the matcher, the test jobs and the expected answers, and no person has reviewed the labels yet. On the {dev.lexical.lines} tuning lines, the language model only raised accuracy from {pct(dev.lexical.accuracy)} to {pct(dev.embeddings.accuracy)}. That is a small gain for a 50 MB download, so it is optional.
-            </p>
-          </div>
+      <section className="gutter py-24 lg:py-32">
+        <h2 className={h2}>
+          Here is <span className="text-ink">how it works</span>.
+        </h2>
+        <div className="mt-8 max-w-[62ch] space-y-5">
+          <p>The page splits the job post into requirement lines. It looks for named tools and skills in each line and checks them against short statements from my resume and the two websites I designed.</p>
+          <p>If you ask for it, a small language model (bge-small) then compares meaning. It helps with lines that name no tool. A named technology I have no evidence for is not marked as a match.</p>
+          <p>The text you paste stays in your browser. The model and its runtime are downloaded from this site, and nothing you paste is sent anywhere.</p>
+          <p>It can be wrong. It reads words and rough meaning, not depth of experience. There is no overall fit score.</p>
         </div>
+
+        <h2 className={`${h2} mt-32`}>
+          Here is how well <span className="text-ink">it did in testing</span>.
+        </h2>
+        <p className="mt-8 max-w-[62ch]">
+          Held-out test: {held.lines} requirement lines from {results.jds.heldOut} invented job descriptions that were not used to tune the thresholds. The totals were seen once before the final changes, so the test is not fully blind.
+        </p>
+        <dl className="mt-8 max-w-[62ch]">
+          {[
+            ["Lines given the expected status", "accuracy"],
+            ["Marked match, and should be", "matchPrecision"],
+            ["Should be match, and found", "matchRecall"],
+          ].map(([label, key]) => (
+            <div key={key} className="flex items-baseline justify-between gap-6 border-t border-line py-4">
+              <dt>{label}</dt>
+              <dd className="font-semibold">{pct(held[key])}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-8 max-w-[62ch] text-stone">
+          Treat these as optimistic. An AI wrote the matcher, the test jobs and the expected answers, and no person has reviewed the labels yet. On the {dev.lexical.lines} tuning lines, the language model only raised accuracy from {pct(dev.lexical.accuracy)} to {pct(dev.embeddings.accuracy)}. That is a small gain for a 50 MB download, so it is optional.
+        </p>
       </section>
     </>
   );

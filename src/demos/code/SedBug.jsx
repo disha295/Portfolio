@@ -38,24 +38,24 @@ const SedBug = () => {
       <div className="min-w-0">
         <div className="flex flex-wrap gap-x-6" role="group" aria-label="Choose a sed command">
           {[["The sed that broke it", BROKEN], ["The fix", FIXED]].map(([name, value]) => (
-            <button key={name} type="button" aria-pressed={command === value} onClick={() => setCommand(value)} className="min-h-[44px] text-[15px] font-semibold text-stone underline-offset-8 active:scale-[0.97] aria-pressed:text-ink aria-pressed:underline">
+            <button key={name} type="button" aria-pressed={command === value} onClick={() => setCommand(value)} className="min-h-[44px] text-stone underline-offset-[6px] active:opacity-55 aria-pressed:text-ink aria-pressed:underline">
               {name}
             </button>
           ))}
         </div>
-        <label className="mt-3 block text-[15px]">
+        <label className="mt-4 block text-stone">
           Edit the command
-          <input value={command} onChange={(e) => setCommand(e.target.value)} spellCheck="false" autoComplete="off" autoCapitalize="off" className="mt-1 block min-h-[48px] w-full border-b-2 border-ink bg-transparent font-mono text-[15px] sm:text-xl" />
+          <input value={command} onChange={(e) => setCommand(e.target.value)} spellCheck="false" autoComplete="off" autoCapitalize="off" className="mt-1 block min-h-[48px] w-full border-b border-ink bg-transparent font-mono text-base text-ink" />
         </label>
-        <p className="mt-6 text-[15px] text-stone">
+        <p className="mt-6 text-stone">
           Run on <code className="font-mono">{LINE}</code>, it gives
         </p>
-        <p className={`break-words font-mono text-[clamp(2rem,7vw,5rem)] font-bold leading-tight ${killed ? "text-accentText" : ""}`} data-testid="sed-out">
+        <p className={`break-words font-mono text-big ${killed ? "text-accentText" : ""}`} data-testid="sed-out">
           {out ?? "not a sed s/// command"}
         </p>
         {jobs !== null && (
           <>
-            <div className="relative mt-6 h-20 border-y-2 border-ink" role="img" aria-label={`${jobs === Infinity ? "Unlimited" : jobs} parallel compiles against a ${CAP} GB cap`}>
+            <div className="relative mt-6 h-20 border-y border-ink" role="img" aria-label={`${jobs === Infinity ? "Unlimited" : jobs} parallel compiles against a ${CAP} GB cap`}>
               <div className="flex h-full overflow-hidden py-2">
                 {Array.from({ length: cells }, (_, i) => (
                   <span key={i} className={`h-full shrink-0 border-r-2 border-paper transition-colors duration-200 ${(i + 1) * EACH > CAP ? "bg-accentText" : "bg-ink"}`} style={{ width: `${(EACH / scale) * 100}%` }} />
@@ -63,19 +63,19 @@ const SedBug = () => {
               </div>
               <span className="absolute -bottom-2 -top-2 border-l-4 border-dashed border-ink" style={{ left: `${(CAP / scale) * 100}%` }} />
             </div>
-            <p className="mt-3 text-right font-mono text-[13px]" style={{ width: `${(CAP / scale) * 100}%`, minWidth: "8rem" }}>
+            <p className="mt-3 text-right font-mono text-label" style={{ width: `${(CAP / scale) * 100}%`, minWidth: "8rem" }}>
               {CAP} GB cap
             </p>
           </>
         )}
-        <p className="mt-4 font-slab text-2xl font-extrabold sm:text-3xl" aria-live="polite" data-testid="verdict">
+        <p className="mt-4 font-semibold" aria-live="polite" data-testid="verdict">
           {jobs === null
             ? "Write an s/old/new/ that leaves a make command."
             : killed
               ? `${jobs === Infinity ? "Unlimited" : jobs} compiles at once: cc1plus Killed.`
               : `${jobs === 1 ? "One compile at a time" : `${jobs} compiles at once`}: fits.`}
         </p>
-        <p className="mt-2 max-w-prose text-[15px] text-stone">
+        <p className="mt-2 max-w-[62ch] text-stone">
           The cap and the killed build are real. The memory bar is a sketch that assumes {EACH} GB per compile; I did not measure that.
         </p>
       </div>

@@ -11,16 +11,16 @@ const WaterBars = ({ height, step, className = "h-64 sm:h-80" }) => {
         <div className="relative flex h-full items-end">
           {height.map((h, i) => (
             <span key={i} className="flex h-full flex-1 items-end justify-center">
-              <span className={`w-[28%] min-w-[3px] max-w-[1.5rem] transition-colors ${i === left || i === right ? "bg-accent" : "bg-onNight/60"}`} style={{ height: `${Math.max(0.8, (h / tall) * 100)}%` }} />
+              <span className={`w-[28%] min-w-[3px] max-w-[1.5rem] transition-colors ${i === left || i === right ? "bg-accentText" : "bg-ink/50"}`} style={{ height: `${Math.max(0.8, (h / tall) * 100)}%` }} />
             </span>
           ))}
         </div>
       </div>
-      <div className="flex border-t-2 border-onNight pt-1 text-center font-mono text-[13px]" aria-hidden="true">
+      <div className="flex border-t-2 border-ink pt-1 text-center font-mono text-label" aria-hidden="true">
         {height.map((h, i) => (
           <span key={i} className="min-w-0 flex-1">
             {h}
-            <span className="block font-bold text-accent">{i === left && i === right ? "LR" : i === left ? "L" : i === right ? "R" : "\u00a0"}</span>
+            <span className="block font-semibold text-accentText">{i === left && i === right ? "LR" : i === left ? "L" : i === right ? "R" : "\u00a0"}</span>
           </span>
         ))}
       </div>

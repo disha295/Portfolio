@@ -21,20 +21,20 @@ const Letters = ({ text, step }) => {
   const chars = [...text];
   return (
     <div role="img" aria-label={`Window from ${step.left} to ${step.right} of "${text}"`}>
-      {!chars.length && <p className="py-10 text-center text-lg">The string is empty.</p>}
+      {!chars.length && <p className="py-10">The string is empty.</p>}
       <div className="grid gap-y-3" style={{ gridTemplateColumns: "repeat(10, minmax(0, 1fr))" }} aria-hidden="true">
         {chars.map((c, i) => {
           const inside = i >= step.left && i <= step.right;
           return (
-            <span key={i} className="text-center font-mono">
-              <span className={`block border-y-4 py-2 text-2xl font-bold transition-colors sm:text-4xl ${inside ? "border-accent bg-onNight/15" : "border-transparent"}`}>{c === " " ? "␣" : c}</span>
-              <span className="block text-[13px] font-bold text-accent">{i === step.left && i === step.right ? "LR" : i === step.left ? "L" : i === step.right ? "R" : "\u00a0"}</span>
+            <span key={i} className="text-center font-mono text-base">
+              <span className={`block border-y-2 py-3 transition-colors ${inside ? "border-accentText bg-night font-semibold" : "border-transparent text-stone"}`}>{c === " " ? "␣" : c}</span>
+              <span className="block text-label font-semibold text-accentText">{i === step.left && i === step.right ? "LR" : i === step.left ? "L" : i === step.right ? "R" : "\u00a0"}</span>
             </span>
           );
         })}
       </div>
-      <p className="mt-4 min-h-[2rem] font-mono text-[15px]">
-        Longest so far: <strong className="text-accent">{step.best[1] ? `"${chars.slice(...step.best).join("")}"` : "nothing yet"}</strong>
+      <p className="mt-4 min-h-[2rem]">
+        Longest so far: <strong className="font-semibold text-accentText">{step.best[1] ? `"${chars.slice(...step.best).join("")}"` : "nothing yet"}</strong>
       </p>
     </div>
   );
@@ -42,21 +42,21 @@ const Letters = ({ text, step }) => {
 
 const List = ({ values, step }) => (
   <div role="img" aria-label={`Linked list ${values.join(", ")}. ${step.flipped} links reversed.`} className="py-6">
-    {!values.length && <p className="py-10 text-center text-lg">The list is empty, so prev is None.</p>}
+    {!values.length && <p className="py-10">The list is empty, so prev is None.</p>}
     <div className="flex items-start" aria-hidden="true">
       {values.map((v, i) => (
         <div key={i} className="flex min-w-0 flex-1 items-start">
           {/* the link leaving node 0 backwards points at None */}
-          <span className="w-1/3 shrink-0 text-center text-2xl leading-[3rem] text-accent sm:text-4xl sm:leading-[4rem]">
+          <span className="w-1/3 shrink-0 text-center leading-[3rem] text-accentText sm:leading-[4rem]">
             {i < step.flipped ? "←" : ""}
           </span>
           <span className="w-1/3 shrink-0">
-            <span className={`flex h-12 items-center justify-center border-2 font-mono text-lg font-bold transition-colors sm:h-16 sm:text-2xl ${i === step.curr ? "border-accent bg-accent text-night" : "border-onNight"}`}>{v}</span>
-            <span className="mt-2 block whitespace-nowrap text-center font-mono text-[13px] leading-5">
+            <span className={`flex h-12 items-center justify-center border font-mono text-base transition-colors sm:h-16 ${i === step.curr ? "border-accentText bg-accentText font-semibold text-paper" : "border-ink"}`}>{v}</span>
+            <span className="mt-2 block whitespace-nowrap text-center font-mono text-label">
               {["prev", "curr", "temp"].map((k) => step[k] === i && <span key={k} className="block">{k}</span>)}
             </span>
           </span>
-          <span className="w-1/3 shrink-0 text-center text-2xl leading-[3rem] sm:text-4xl sm:leading-[4rem]">{i >= step.flipped && i < values.length - 1 ? "→" : ""}</span>
+          <span className="w-1/3 shrink-0 text-center leading-[3rem] sm:leading-[4rem]">{i >= step.flipped && i < values.length - 1 ? "→" : ""}</span>
         </div>
       ))}
     </div>
@@ -92,24 +92,24 @@ const Player = ({ tab }) => {
     setPlaying(false);
     setI(Math.max(0, Math.min(steps.length - 1, to)));
   };
-  const button = "min-h-[44px] min-w-[4.5rem] border-2 border-onNight px-3 text-[15px] font-semibold active:scale-[0.97] disabled:opacity-40";
+  const button = "tl disabled:cursor-default disabled:no-underline disabled:opacity-40";
 
   return (
     <div ref={ref} className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
-      <CodePane files={[snippets[tab.key]]} active={[step.line]} className="order-2 self-start border border-onNight/25 lg:order-1" />
+      <CodePane files={[snippets[tab.key]]} active={[step.line]} className="order-2 self-start lg:order-1" />
       <div className="order-1 min-w-0 lg:order-2">
         {tab.key === "water" ? <WaterBars height={value} step={step} /> : tab.key === "substring" ? <Letters text={value} step={step} /> : <List values={value} step={step} />}
 
-        <dl className="mt-4 flex min-h-[4.5rem] flex-wrap content-start gap-x-5 gap-y-1 font-mono text-[15px]" data-testid="vars">
+        <dl className="mt-4 flex min-h-[4.5rem] flex-wrap content-start gap-x-5 gap-y-1 font-mono text-label" data-testid="vars">
           {Object.entries(step.vars).map(([k, v]) => (
             <div key={k} className="flex gap-1.5">
               <dt>{k} =</dt>
-              <dd className="font-bold text-accent">{v ?? "-"}</dd>
+              <dd className="font-semibold text-accentText">{v ?? "-"}</dd>
             </div>
           ))}
         </dl>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2">
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
           <button type="button" className={button} onClick={() => { if (end) setI(0); setPlaying(!playing); }}>
             {playing ? "Pause" : "Play"}
           </button>
@@ -117,22 +117,22 @@ const Player = ({ tab }) => {
           <button type="button" className={button} disabled={end} onClick={() => move(i + 1)}>Step</button>
           <label className="flex min-w-[12rem] flex-1 items-center gap-3">
             <span className="sr-only">Position in the run</span>
-            <input type="range" min="0" max={steps.length - 1} value={Math.min(i, steps.length - 1)} onChange={(e) => move(+e.target.value)} className="h-11 w-full accent-accent" />
-            <span className="whitespace-nowrap font-mono text-[13px]">{Math.min(i, steps.length - 1) + 1} / {steps.length}</span>
+            <input type="range" min="0" max={steps.length - 1} value={Math.min(i, steps.length - 1)} onChange={(e) => move(+e.target.value)} className="h-11 w-full accent-accentText" />
+            <span className="whitespace-nowrap font-mono text-label">{Math.min(i, steps.length - 1) + 1} / {steps.length}</span>
           </label>
         </div>
 
-        <label className="mt-6 block text-[15px]">
+        <label className="mt-6 block">
           Your input
-          <input value={text} onChange={(e) => edit(e.target.value)} spellCheck="false" autoComplete="off" autoCapitalize="off" aria-invalid={tab.parse(text) === null} className="mt-1 block min-h-[48px] w-full border-b-2 border-onNight bg-transparent font-mono text-lg" />
+          <input value={text} onChange={(e) => edit(e.target.value)} spellCheck="false" autoComplete="off" autoCapitalize="off" aria-invalid={tab.parse(text) === null} className="mt-1 block min-h-[48px] w-full border-b border-ink bg-transparent font-mono text-base" />
         </label>
-        <p className={`mt-1 text-[13px] ${tab.parse(text) === null ? "font-bold text-accent" : ""}`} aria-live="polite">
+        <p className={`mt-2 text-label ${tab.parse(text) === null ? "font-semibold text-accentText" : "text-stone"}`} aria-live="polite">
           {tab.parse(text) === null ? `Not run yet. ${tab.hint}.` : tab.hint}
         </p>
-        <p className="mt-4 text-[15px]">Test cases from my file</p>
-        <div className="flex flex-wrap gap-x-4">
+        <p className="mt-6 text-stone">Test cases from my file</p>
+        <div className="flex flex-wrap gap-x-5">
           {PRESETS[tab.key].map(([name, preset]) => (
-            <button key={name} type="button" aria-pressed={text === preset} onClick={() => edit(preset)} className="min-h-[44px] min-w-[44px] text-left font-mono text-[13px] underline-offset-8 active:scale-[0.97] aria-pressed:font-bold aria-pressed:underline">
+            <button key={name} type="button" aria-pressed={text === preset} onClick={() => edit(preset)} className="min-h-[44px] min-w-[44px] text-left font-mono text-label text-stone underline-offset-[6px] active:opacity-55 aria-pressed:text-ink aria-pressed:underline">
               {name}
             </button>
           ))}
@@ -146,9 +146,9 @@ const Algorithms = () => {
   const [open, setOpen] = useState(0);
   return (
     <>
-      <div className="mb-8 flex flex-wrap gap-x-6 border-b border-onNight/25" role="group" aria-label="Choose a problem">
+      <div className="mb-10 flex flex-wrap gap-x-8" role="group" aria-label="Choose a problem">
         {TABS.map((t, i) => (
-          <button key={t.key} type="button" aria-pressed={open === i} onClick={() => setOpen(i)} className="min-h-[48px] border-b-4 border-transparent font-slab text-lg font-extrabold active:scale-[0.97] aria-pressed:border-accent sm:text-2xl">
+          <button key={t.key} type="button" aria-pressed={open === i} onClick={() => setOpen(i)} className="min-h-[44px] text-left text-stone underline-offset-[6px] active:opacity-55 aria-pressed:text-ink aria-pressed:underline">
             {t.name}
           </button>
         ))}

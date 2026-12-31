@@ -1,29 +1,29 @@
-// night/onNight = scan room, paper/ink = reading pages.
-// accent drives AI work, design drives design work, frame = walls and floor.
+// One quiet surface per theme. night/onNight = demo stage, a small step away from the page.
+// accentText = the only accent on the page; accent/accent2/onAccent fill marks and the one main button.
 export const palettes = {
-  plum: {
-    name: "Plum and petal",
-    night: "#2A0F24", onNight: "#FFF1F6", accent: "#FF9CC2", accent2: "#FFC2A8", design: "#C9B2FF", frame: "#B98AA8", onAccent: "#2A0F24",
-    paper: "#F7F1F6", ink: "#2A0F24", stone: "#6B5265", line: "#E3D5E0", accentText: "#A3195B",
+  daylight: {
+    name: "White",
+    night: "#F1F3F5", onNight: "#101214", accent: "#C4124E", accent2: "#C4124E", design: "#0A6A96", frame: "#6C7378", onAccent: "#FFFFFF",
+    paper: "#FFFFFF", ink: "#101214", stone: "#585D62", line: "#D6D9DC", accentText: "#C4124E",
   },
   cobalt: {
-    name: "Cobalt and coral",
-    night: "#1531B0", onNight: "#FFFFFF", accent: "#FFA294", accent2: "#FFCBB8", design: "#A5E4FF", frame: "#93A6F5", onAccent: "#0B1A52",
-    paper: "#F2F5FC", ink: "#0B1A52", stone: "#4C5886", line: "#D3DBF2", accentText: "#B83222",
+    name: "Cobalt",
+    night: "#12299A", onNight: "#FFFFFF", accent: "#FFB4A8", accent2: "#FFB4A8", design: "#A5E4FF", frame: "#93A6F5", onAccent: "#0B1A52",
+    paper: "#1531B0", ink: "#FFFFFF", stone: "#CBD5FF", line: "#4A62CC", accentText: "#FFB4A8",
   },
   forest: {
-    name: "Forest and lilac",
-    night: "#0B2E27", onNight: "#F1FAF5", accent: "#C8B0FF", accent2: "#F0BDE8", design: "#8FE8C2", frame: "#79A898", onAccent: "#0B2E27",
-    paper: "#F1F6F2", ink: "#0B2E27", stone: "#4B665E", line: "#D2E0D8", accentText: "#5B3BB5",
+    name: "Forest",
+    night: "#0F3A32", onNight: "#F1FAF5", accent: "#D3C0FF", accent2: "#D3C0FF", design: "#8FE8C2", frame: "#79A898", onAccent: "#0B2E27",
+    paper: "#0B2E27", ink: "#F1FAF5", stone: "#B2CDC3", line: "#2F564C", accentText: "#D3C0FF",
   },
-  daylight: {
-    name: "Daylight and raspberry",
-    night: "#E4E8F1", onNight: "#1A1E40", accent: "#C4124E", accent2: "#DE3D34", design: "#0A6A96", frame: "#6C7392", onAccent: "#FFFFFF",
-    paper: "#FFFFFF", ink: "#1A1E40", stone: "#555B7A", line: "#D7DCE9", accentText: "#C4124E",
+  plum: {
+    name: "Plum",
+    night: "#381832", onNight: "#FFF1F6", accent: "#FF9CC2", accent2: "#FF9CC2", design: "#C9B2FF", frame: "#B98AA8", onAccent: "#2A0F24",
+    paper: "#2A0F24", ink: "#FFF1F6", stone: "#D9BACC", line: "#5A3450", accentText: "#FF9CC2",
   },
 };
 
-const STORE = "theme";
+const STORE = "quiet-theme";
 
 export const savedPalette = () => {
   try {
@@ -32,13 +32,13 @@ export const savedPalette = () => {
   } catch {
     // Storage blocked: use the default
   }
-  return "cobalt";
+  return "daylight";
 };
 
 const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ");
 
 export const applyPalette = (key) => {
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", palettes[key].night);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", palettes[key].paper);
   try {
     localStorage.setItem(STORE, key);
   } catch {

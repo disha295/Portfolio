@@ -178,25 +178,25 @@ const SlamFlight = () => {
           onPointerCancel={() => (drag.current = null)}
           className="h-[60vh] max-h-[38rem] min-h-[20rem] cursor-grab touch-pan-y active:cursor-grabbing"
         >
-          {failed && <p className="p-6 text-[17px]">The 3D view needs WebGL. The alignment below still runs on the same path.</p>}
+          {failed && <p className="p-6">The 3D view needs WebGL. The alignment below still runs on the same path.</p>}
         </div>
-        <div className="px-5 pb-8 sm:px-8">
-          <p className="flex flex-wrap items-center justify-between gap-x-4 text-[15px]">
+        <div className="gutter pb-10">
+          <p className="flex flex-wrap items-center justify-between gap-x-4 text-label">
             <span>
               <span aria-hidden="true">━ </span>Ground truth, drone at <span ref={clock} className="font-mono" />
             </span>
             {!still && (
-              <button type="button" aria-pressed={paused} onClick={() => setPaused(!paused)} className="min-h-[44px] font-semibold underline underline-offset-4 active:scale-[0.97]">
+              <button type="button" aria-pressed={paused} onClick={() => setPaused(!paused)} className="tl">
                 {paused ? "Fly" : "Pause flight"}
               </button>
             )}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-x-8 gap-y-3">
-            <button type="button" onClick={toggle} className="btn-primary active:scale-[0.97]">
+            <button type="button" onClick={toggle} className="btn-primary min-w-[9rem]">
               {aligned ? "Back to its own frame" : "Align"}
             </button>
             <label className="min-w-[14rem] flex-1">
-              <span className="flex justify-between gap-3 text-[15px]">
+              <span className="flex justify-between gap-3 text-label">
                 <span>Drift in the simulated estimate</span>
                 <span className="whitespace-nowrap font-mono">{drift.toFixed(2)} m</span>
               </span>
@@ -206,29 +206,29 @@ const SlamFlight = () => {
           <div className="mt-4 min-h-[9rem]" aria-live="polite">
             {aligned && settled ? (
               <>
-                <p className="font-slab text-2xl font-extrabold leading-tight sm:text-4xl">
-                  This simulated path: ATE RMSE <span className="text-accent" data-testid="rmse">{sim.rmse.toFixed(3)} m</span>
+                <p className="max-w-[62ch]">
+                  This simulated path: ATE RMSE <span className="font-semibold text-accent" data-testid="rmse">{sim.rmse.toFixed(3)} m</span>
                 </p>
-                <p className="mt-3 flex flex-wrap items-center gap-3 text-[15px]">
+                <p className="mt-3 flex flex-wrap items-center gap-3 text-label">
                   <span>Error along the path: 0</span>
                   <span aria-hidden="true" className="h-2 w-32 bg-gradient-to-r from-design to-accent" />
                   <span>{(sim.max * 100).toFixed(0)} cm</span>
                 </p>
               </>
             ) : (
-              <p className="text-[17px]" data-testid="unaligned">
+              <p className="max-w-[62ch]" data-testid="unaligned">
                 The coloured path is a simulated estimate in its own coordinate frame. Compared as it stands, it is{" "}
-                <strong className="text-accent">{sim.unaligned.toFixed(2)} m</strong> off, mostly because the two frames differ. Press Align.
+                <strong className="font-semibold text-accent">{sim.unaligned.toFixed(2)} m</strong> off, mostly because the two frames differ. Press Align.
               </p>
             )}
           </div>
-          <p className="mt-2 max-w-prose text-[15px]">
+          <p className="mt-2 max-w-[62ch] text-label opacity-80">
             Flight path: EuRoC MH_02_easy ground truth (Burri et al., 2016, non-commercial use). The estimate here is simulated. The alignment
             is a real SE(3) Umeyama fit, without scale, computed in your browser. My 0.0330 m comes from my real runs, not from this view.
           </p>
         </div>
       </div>
-      <CodePane files={[run, score, summarize]} tab={tab} onTab={setTab} active={active} className="border-onNight/25 lg:sticky lg:top-0 lg:self-start lg:border-l" />
+      <CodePane files={[run, score, summarize]} tab={tab} onTab={setTab} active={active} className="lg:sticky lg:top-0 lg:self-start" />
     </div>
   );
 };

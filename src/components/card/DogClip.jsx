@@ -22,7 +22,7 @@ const DogClip = ({ className = "" }) => {
         aria-label="Animated clip of a woman typing on a laptop while a fluffy white dog rests beside the desk"
         className={`w-full object-cover ${className}`}
       />
-      <button type="button" onClick={toggle} className="absolute bottom-3 right-3 min-h-[44px] rounded-full bg-night/80 px-5 text-sm font-semibold text-onNight active:scale-[0.97]">
+      <button type="button" onClick={toggle} className="tl absolute bottom-3 right-3 bg-night px-4 text-label text-onNight">
         {playing ? "Pause clip" : "Play clip"}
       </button>
     </div>
