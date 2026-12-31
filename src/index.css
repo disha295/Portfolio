@@ -81,3 +81,64 @@
 @media (prefers-reduced-motion: reduce) {
   .det[data-on="true"] { animation: none; }
 }
+
+/* Brackets that follow the pointer from target to target (interaction/Snap.jsx) */
+.snap {
+  --len: 11px;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  color: rgb(var(--accentText));
+  transition: opacity 0.15s;
+  background:
+    linear-gradient(currentColor 0 0) 0 0 / var(--len) 2px,
+    linear-gradient(currentColor 0 0) 0 0 / 2px var(--len),
+    linear-gradient(currentColor 0 0) 100% 0 / var(--len) 2px,
+    linear-gradient(currentColor 0 0) 100% 0 / 2px var(--len),
+    linear-gradient(currentColor 0 0) 0 100% / var(--len) 2px,
+    linear-gradient(currentColor 0 0) 0 100% / 2px var(--len),
+    linear-gradient(currentColor 0 0) 100% 100% / var(--len) 2px,
+    linear-gradient(currentColor 0 0) 100% 100% / 2px var(--len);
+  background-repeat: no-repeat;
+}
+.snap[data-on="true"] { opacity: 1; }
+.snap-label {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 5px;
+  white-space: nowrap;
+  border-radius: 3px;
+  background: rgb(var(--ink));
+  color: rgb(var(--paper));
+  padding: 2px 6px;
+  font: 500 12px "JetBrains Mono Variable", monospace;
+}
+.snap-label:empty { display: none; }
+
+/* A new page is scanned in from the top */
+.scan-in { animation: scan-in 0.55s cubic-bezier(0.3, 0.7, 0.2, 1) backwards; }
+.scan-line {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  height: 2px;
+  pointer-events: none;
+  background: rgb(var(--accentText));
+  animation: scan-line 0.55s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+@keyframes scan-in { from { clip-path: inset(0 0 calc(100% - 4px) 0); } to { clip-path: inset(0 0 calc(100% - 100vh) 0); } }
+@keyframes scan-line { from { transform: translateY(0); } 95% { opacity: 1; } to { transform: translateY(100vh); opacity: 0; } }
+
+/* Theme change opens as a circle from the switcher */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: theme-open 0.6s cubic-bezier(0.3, 0.7, 0.2, 1); }
+@keyframes theme-open { from { clip-path: circle(0 at var(--tx) var(--ty)); } to { clip-path: circle(150vmax at var(--tx) var(--ty)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-in, .scan-line, ::view-transition-new(root) { animation: none; }
+  .scan-line { display: none; }
+}

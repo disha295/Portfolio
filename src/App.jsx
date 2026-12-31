@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { Routes, Route, useLocation } from "react-router-dom";
+import Snap from "./interaction/Snap";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
@@ -31,10 +33,20 @@ const App = () => {
     document.title = titleFor(pathname);
   }, [pathname]);
 
+  const changePalette = (key, from) => {
+    if (!document.startViewTransition || !from) return setPalette(key);
+    const r = from.getBoundingClientRect();
+    document.documentElement.style.setProperty("--tx", `${r.left + r.width / 2}px`);
+    document.documentElement.style.setProperty("--ty", `${r.top + r.height / 2}px`);
+    document.startViewTransition(() => flushSync(() => setPalette(key)));
+  };
+
   return (
     <>
-      <Navbar dark={pathname === "/"} palette={palette} onPalette={setPalette} />
-      <main className="min-h-screen">
+      <Snap />
+      {pathname !== "/" && <div key={pathname} className="scan-line" />}
+      <Navbar dark={pathname === "/"} palette={palette} onPalette={changePalette} />
+      <main key={pathname} className={`min-h-screen ${pathname === "/" ? "" : "scan-in"}`}>
         <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<Home palette={palette} />} />
