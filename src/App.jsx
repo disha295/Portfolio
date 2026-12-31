@@ -6,12 +6,20 @@ import Home from "./pages/Home";
 import Work from "./pages/Work";
 import CaseStudy from "./pages/CaseStudy";
 import NotFound from "./pages/NotFound";
+import projects from "./data/projects";
 import { applyPalette, savedPalette } from "./data/palettes";
 
 const Match = lazy(() => import("./pages/Match"));
 const ModelCard = lazy(() => import("./pages/ModelCard"));
 const BrilliantBuilders = lazy(() => import("./pages/studies/BrilliantBuilders"));
 const Angstrom = lazy(() => import("./pages/studies/Angstrom"));
+
+const titles = { "/": "Disha Shetiya, AI engineer who designs", "/work": "Work", "/match": "Check me against your job", "/about": "About" };
+const titleFor = (pathname) => {
+  const path = pathname.replace(/(.)\/$/, "$1");
+  const name = titles[path] ?? projects.find((p) => path === `/work/${p.slug}`)?.title ?? "Page not found";
+  return path === "/" ? name : `${name} | Disha Shetiya`;
+};
 
 const App = () => {
   const { pathname } = useLocation();
@@ -20,6 +28,7 @@ const App = () => {
   // Braces matter: newer Chrome returns a promise here, which React would treat as a cleanup
   useEffect(() => {
     window.scrollTo(0, 0);
+    document.title = titleFor(pathname);
   }, [pathname]);
 
   return (
