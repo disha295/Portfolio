@@ -1,82 +1,35 @@
+import { useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
-import Navbar from "./components/Navbar.jsx";
-import Hero from "./components/Hero.jsx";
-import Projects from "./components/Projects.jsx";
-import Footer from "./components/Footer.jsx";
-import Work from "./components/work.jsx";
-import About from "./components/About.jsx";
-import Intro from "./components/intro.jsx";
-
-const Home = () => (
-  <>
-    <Navbar />
-    <div className="w-full max-w-[100vw]">
-      <Hero />
-      <Intro />
-      <Projects />
-      <Footer />
-    </div>
-  </>
-);
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import Home from "./pages/Home";
+import Work from "./pages/Work";
+import CaseStudy from "./pages/CaseStudy";
+import NotFound from "./pages/NotFound";
+import Soon from "./pages/Soon";
 
 const App = () => {
-  const location = useLocation();
+  const { pathname } = useLocation();
+  // Braces matter: newer Chrome returns a promise here, which React would treat as a cleanup
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   return (
-    <main className="relative min-h-screen w-screen overflow-x-hidden bg-white">
-      <AnimatePresence mode="wait">
-        <Routes location={location} key={location.pathname}>
-          <Route
-            path="/"
-            element={
-              <motion.div
-                initial={{ opacity: 0, y: 40 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -40 }}
-                transition={{ duration: 0.4, ease: "easeInOut" }}
-              >
-                <Home />
-              </motion.div>
-            }
-          />
-          <Route
-            path="/work"
-            element={
-              <motion.div
-                initial={{ opacity: 0, y: 40 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -40 }}
-                transition={{ duration: 0.4, ease: "easeInOut" }}
-              >
-                <Navbar />
-                <div className="w-full max-w-screen-2xl mx-auto">
-                  <Work />
-                  <Footer />
-                </div>
-              </motion.div>
-            }
-          />
-          <Route
-            path="/about"
-            element={
-              <motion.div
-                initial={{ opacity: 0, y: 40 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -40 }}
-                transition={{ duration: 0.4, ease: "easeInOut" }}
-              >
-                <Navbar />
-                <div className="w-full max-w-screen-2xl mx-auto">
-                  <About />
-                  <Footer />
-                </div>
-              </motion.div>
-            }
-          />
+    <>
+      <Navbar dark={pathname === "/"} />
+      <main className="min-h-screen">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/work" element={<Work />} />
+          <Route path="/work/:slug" element={<CaseStudy />} />
+          <Route path="/match" element={<Soon title="The Match" text="Not built yet. You'll paste a job description here and see the evidence for each requirement." />} />
+          <Route path="/about" element={<Soon title="Model Card" text="Not built yet. Disha, documented like a model release." />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
-      </AnimatePresence>
-    </main>
+      </main>
+      <Footer />
+    </>
   );
 };
 

@@ -1,37 +1,24 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
+  content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
       fontFamily: {
-        zentry: ["zentry", "sans-serif"],
-        general: ["general", "sans-serif"],
-        circular: ["circular-web", "sans-serif"],
-        robertm: ["robert-medium", "sans-serif"],
-        robertr: ["robert-regular", "sans-serif"],
-        allsorts: ['"ALLSORTS Regular"', "sans-serif"],
-        Humble: ["Humble Monster Regular", "sans-serif"],
-        stardom: ["Stardom-Regular", "sans-serif"],
-        Pencerio: ["Pencerio-Hairline", "sans-serif"],
-        Comico: ["Comico-Regular", "sans-serif"],
+        slab: ['"Bitter Variable"', "Georgia", "serif"],
+        sans: ['"Montserrat Variable"', "system-ui", "sans-serif"],
+        mono: ['"JetBrains Mono Variable"', "ui-monospace", "monospace"],
       },
       colors: {
-        blue: {
-          50: "#DFDFF0",
-          75: "#DFDFF2",
-          100: "#F0F2FA",
-          200: "#010101",
-          300: "#4FB7DD",
-        },
-        violet: {
-          300: "#5724FF",
-        },
-        yellow: {
-          100: "#8E983F",
-          300: "#EDFF66",
-        },
+        ink: "#1D1D1B",
+        night: "#121211",
+        paper: "#F6F5F2",
+        stone: "#5C5A55",
+        line: "#DCD9D2",
+        amber: { DEFAULT: "#FBBD27", deep: "#F2903F", text: "#96500E" },
+        teal: { DEFAULT: "#0E7A80", light: "#5CC8CC" },
+        copper: "#825031",
       },
     },
   },
-  plugins: [require("@tailwindcss/aspect-ratio")],
+  plugins: [],
 };
