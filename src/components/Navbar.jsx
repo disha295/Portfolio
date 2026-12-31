@@ -1,7 +1,7 @@
 import { Link, NavLink } from "react-router-dom";
 import ThemeSwitcher from "./ThemeSwitcher";
 
-const links = [["/work", "Work"], ["/match", "Match"], ["/about", "About"]];
+const links = [["/work", "Work"], ["/code", "Code"], ["/match", "Match"], ["/about", "About"]];
 
 const Navbar = ({ dark, palette, onPalette }) => (
   <header className={dark ? "absolute inset-x-0 top-0 z-30 text-onNight" : "border-b border-line text-ink"}>

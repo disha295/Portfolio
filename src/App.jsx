@@ -15,8 +15,9 @@ const Match = lazy(() => import("./pages/Match"));
 const ModelCard = lazy(() => import("./pages/ModelCard"));
 const BrilliantBuilders = lazy(() => import("./pages/studies/BrilliantBuilders"));
 const Angstrom = lazy(() => import("./pages/studies/Angstrom"));
+const Code = lazy(() => import("./pages/Code"));
 
-const titles = { "/": "Disha Shetiya, AI engineer who designs", "/work": "Work", "/match": "Check me against your job", "/about": "About" };
+const titles = { "/": "Disha Shetiya, AI engineer who designs", "/work": "Work", "/code": "Code", "/match": "Check me against your job", "/about": "About" };
 const titleFor = (pathname) => {
   const path = pathname.replace(/(.)\/$/, "$1");
   const name = titles[path] ?? projects.find((p) => path === `/work/${p.slug}`)?.title ?? "Page not found";
@@ -54,6 +55,7 @@ const App = () => {
           <Route path="/work/brilliant-builders" element={<BrilliantBuilders />} />
           <Route path="/work/angstrom" element={<Angstrom />} />
           <Route path="/work/:slug" element={<CaseStudy />} />
+          <Route path="/code" element={<Code />} />
           <Route path="/match" element={<Match />} />
           <Route path="/about" element={<ModelCard />} />
           <Route path="*" element={<NotFound />} />

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import ScanHero from "../components/ScanHero";
 import WorkIndex from "../components/home/WorkIndex";
+import CodeStrip from "../components/home/CodeStrip";
 import MatchStrip from "../components/home/MatchStrip";
 import Closing from "../components/home/Closing";
 
@@ -20,6 +21,7 @@ const Home = ({ palette }) => (
       </Suspense>
     )}
     <WorkIndex />
+    <CodeStrip />
     {RagDemo && (
       <Suspense fallback={<div className="min-h-screen bg-night" />}>
         <RagDemo />

@@ -26,7 +26,7 @@ const Filmstrip = () => {
 
   useEffect(() => {
     const mq = matchMedia("(min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)");
-    const measure = () => setTravel(mq.matches ? Math.max(0, track.current.scrollWidth - view.current.clientWidth) : 0);
+    const measure = () => setTravel(mq.matches && track.current ? Math.max(0, track.current.scrollWidth - view.current.clientWidth) : 0);
     const ro = new ResizeObserver(measure);
     ro.observe(track.current);
     ro.observe(view.current);

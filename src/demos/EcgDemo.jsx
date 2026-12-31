@@ -1,14 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import useInView from "../interaction/useInView";
+import { rand, WAVES } from "./code/ecgSynth";
 
 const FS = 200; // samples per second
 const KEEP = FS * 20; // seconds analysed
 const SHOW = FS * 6; // seconds on screen
-
-const rand = (seed) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-
-// Synthetic ECG: each beat is five Gaussians (P, Q, R, S, T), seconds from the R peak.
-const WAVES = [[0.12, -0.2, 0.025], [-0.12, -0.035, 0.01], [1, 0, 0.011], [-0.22, 0.035, 0.01], [0.3, 0.27, 0.05]];
 
 const makeSource = (bpm, noise) => {
   const r = rand(11);

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import PointCloudReveal from "../../demos/PointCloudReveal";
 import { evidence } from "../../data/evidence";
-import TryIt from "./TryIt";
+import InspectRoom from "../../demos/InspectRoom";
 
 // Invented sample text. Each marked sentence carries one extracted item.
 const items = [
@@ -92,7 +92,7 @@ const chapters = [
     line: "I built the SLAM pipeline that rebuilds the room as a point cloud while you walk. Drag the line across.",
     body: <PointCloudReveal className="mx-auto w-full max-w-[min(100%,110svh)]" />,
   },
-  { id: "checks", word: "checks", line: "Counts from the scan sit next to counts from the contract. Change the scan and watch the RFI write itself.", body: <TryIt /> },
+  { id: "checks", word: "checks", line: "It finds the doors, windows, AC vents and other fixtures in a room and turns them into an inspection list. Look around to find the rest.", body: <InspectRoom /> },
 ];
 
 // The three words stay pinned at the top and follow the chapter on screen
@@ -128,8 +128,8 @@ const HowItWorks = () => {
         </ul>
       </nav>
       {chapters.map((c, i) => (
-        <section key={c.id} data-i={i} ref={(el) => (refs.current[i] = el)} aria-label={`It ${c.word}`} className="scroll-mt-14 px-5 py-14 sm:px-8 lg:flex lg:min-h-screen lg:flex-col lg:justify-center lg:px-12 lg:py-24">
-          <p className="mb-8 max-w-[52ch] text-xl font-semibold leading-snug sm:text-2xl">{c.line}</p>
+        <section key={c.id} data-i={i} ref={(el) => (refs.current[i] = el)} aria-label={`It ${c.word}`} className="scroll-mt-14 px-5 py-14 sm:px-8 lg:flex lg:min-h-screen lg:flex-col lg:justify-center lg:px-12 lg:py-12">
+          <p className="mb-6 max-w-[80ch] text-xl font-semibold leading-snug sm:text-2xl">{c.line}</p>
           {c.body}
         </section>
       ))}
